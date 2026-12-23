@@ -1,0 +1,10 @@
+version: 2
+updates:
+  # Dependabot cannot read package.blood, so it only updates the actions in the workflows.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
