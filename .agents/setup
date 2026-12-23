@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Prepares an Amp orb for Bloodlings: Clang 16 or later, and the Blood version that package.blood pins.
+set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive
+cd "$(dirname "$0")/.."
+
+step() { echo "==> $1 ($(date +%T))"; }
+
+clang_major() { "${1:-clang}" --version 2>/dev/null | sed -n 's/.*clang version \([0-9]*\).*/\1/p' | head -1; }
+
+step "Clang"
+if [ "$(clang_major)" -ge 16 ] 2>/dev/null && command -v ld.lld >/dev/null; then
+    echo "clang $(clang_major) is installed"
+else
+    sudo -E apt-get update -q
+    candidate=$(apt-cache policy clang | sed -n 's/.*Candidate: [0-9]*:\{0,1\}\([0-9]*\).*/\1/p')
+    if [ "${candidate:-0}" -ge 16 ]; then
+        sudo -E apt-get install -y -q clang lld
+    else
+        # The default clang is too old. Install the newest versioned package, and link it as clang.
+        version=$(apt-cache search --names-only '^clang-[0-9]+$' | sed 's/^clang-\([0-9]*\).*/\1/' | sort -n | tail -1)
+        sudo -E apt-get install -y -q "clang-$version" "lld-$version"
+        sudo ln -sfn "/usr/bin/clang-$version" /usr/local/bin/clang
+        sudo ln -sfn "/usr/bin/ld.lld-$version" /usr/local/bin/ld.lld
+    fi
+    echo "clang $(clang_major) is installed"
+fi
+
+step "Blood"
+version=$(sed -n 's/^ *toolchain: "\([0-9.]*\)".*/\1/p' package.blood)
+if [ -x "$HOME/.blood/toolchains/v$version/blood" ]; then
+    echo "blood $version is installed"
+else
+    installer=$(mktemp)
+    curl -fsSL --compressed https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh -o "$installer"
+    sh "$installer" --version "$version"
+    rm -f "$installer"
+fi
+# Put blood on PATH for every shell and service in the orb.
+sudo ln -sfn "$HOME/.blood/bin/blood" /usr/local/bin/blood
+blood --version
+
+step "Done"
