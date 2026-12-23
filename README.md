@@ -98,6 +98,7 @@ You do not need to install the pinned version yourself.
 | `./bloodlings hint 07` | Show the hint for exercise 07. |
 | `./bloodlings run 07` | Check exercise 07 only. |
 | `./bloodlings list` | Show which exercises pass. |
+| `./bloodlings check` | Check that each exercise fails and its solution passes. CI runs this. |
 
 If you do not have Clang, run the tests on Blood's interpreter:
 
@@ -236,12 +237,13 @@ The course has 60 exercises in nine sections.
 | `exercises/` | The broken exercises. The number at the start of a name sets the order. |
 | `solutions/` | One working version of each exercise. |
 | `hints/` | One hint for each exercise. |
-| `bloodlings` | The runner. |
-| `scripts/check-exercises.sh` | The check that CI runs. |
+| `bloodlings` | A short launcher. It runs `blood run runner/main.blood`. |
+| `runner/` | The runner, written in Blood, with its own `package.blood` and tests. |
 | `package.blood` | The package manifest. It pins the Blood version and adds the `verify` test package. |
 | `package.lock` | The exact version of `verify`. |
 
 The runner copies one exercise at a time into `.bloodlings/current/`, then runs `blood test`.
+`blood run` checks the runner's build each time, so each command takes about 2 seconds to start.
 The package loads only that folder, because a syntax error in any loaded file stops the whole package.
 Do not run `blood test` in the repository root yourself. It tests only the last exercise that the runner copied.
 
@@ -255,7 +257,7 @@ Do not run `blood test` in the repository root yourself. It tests only the last 
 6. Run the check:
 
    ```zsh
-   scripts/check-exercises.sh
+   ./bloodlings check
    ```
 
    The check prints `All exercises fail as shipped and pass with their solutions.`
@@ -267,8 +269,9 @@ Write comments, hints and documentation in [ASD-STE100](https://www.asd-ste100.o
 ## Change the Blood version
 
 1. Change `toolchain` in `package.blood`.
-2. Run `scripts/check-exercises.sh`.
-3. Fix each exercise or solution that the check reports.
+2. Make the same change in `runner/package.blood`.
+3. Run `./bloodlings check`.
+4. Fix each exercise or solution that the check reports.
 
 CI runs the same check on each push and pull request.
 Each week, CI also runs the check on the latest Blood release, so that a new release that breaks an exercise shows quickly.

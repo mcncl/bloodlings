@@ -1,0 +1,353 @@
+// The Bloodlings runner: it checks the exercises in order and shows your progress.
+// Each check copies one exercise into `.bloodlings/current/` and runs `blood test` there.
+// The course package loads only that folder, because a syntax error in any loaded file
+// stops the whole package.
+namespace runner
+
+const USAGE: str = """
+usage: ./bloodlings [command]
+
+  (no command)   Check the exercises in order. Stop at the first one that fails.
+  watch          Do the same, then check again each time you save an exercise.
+  hint [NAME]    Show the hint for NAME, or for the current exercise.
+  run NAME       Check one exercise, for example `./bloodlings run 03`.
+  list           Show the status of every exercise.
+  check          Check that each exercise fails and its solution passes. CI runs this.
+  help           Show this help.
+
+Set BLOODLINGS_ENGINE=vm to run tests without Clang. Seven exercises need Clang.
+"""
+
+// The result of `blood test` on one file.
+struct Outcome { passed: bool, output: str }
+
+// The folder that holds `exercises/`, from the repository root or from `runner/`.
+fn find_root() -> Option<str> needs { std.sys.Fs } fails { std.sys.IoError } {
+    if std.sys.Fs.exists("exercises")? {
+        return .Some(".")
+    }
+    if std.sys.Fs.exists("../exercises")? {
+        return .Some("..")
+    }
+    .None
+}
+
+// The names of the `.blood` files in `dir`, without the extension, in order.
+fn names_in(dir: str) -> Vec<str> needs { std.sys.Fs } fails { std.sys.IoError } {
+    let names: Vec<str> = []
+    for e in std.sys.Fs.list(dir)? {
+        if e.name.ends_with(".blood") {
+            names.push(e.name[0..e.name.len() - 6].clone())
+        }
+    }
+    names.sort()
+    names
+}
+
+fn say(text: str) needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("$text\n")?
+}
+
+// Run `blood` with `args` in `root`.
+fn blood(root: str, args: Vec<str>) -> std.sys.Output needs { std.sys.Process } fails { std.sys.IoError } {
+    let cmd = std.sys.command("blood")
+    for a in args {
+        std.sys.arg(mut cmd, a)
+    }
+    cmd.cwd = root.clone()
+    std.sys.Process.run_status(cmd)?
+}
+
+fn succeeded(out: std.sys.Output) -> bool {
+    out.status is .Code { code: 0 }
+}
+
+// Test the file at `path` alone, as `name`.blood.
+fn test_file(root: str, path: str, name: str) -> Outcome needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { std.sys.IoError } {
+    let current = "$root/.bloodlings/current"
+    if std.sys.Fs.exists(current)? {
+        std.sys.Fs.remove_tree(current)?
+    }
+    std.sys.Fs.make_dir_all(current)?
+    let _ = std.sys.Fs.copy_file(path, "$current/$name.blood")?
+    let args: Vec<str> = ["test"]
+    if std.sys.Env.var("BLOODLINGS_ENGINE") is .Some(engine) {
+        args.push("--engine")
+        args.push(engine.clone())
+    }
+    let out = blood(root, args)?
+    Outcome { passed: succeeded(out), output: clean_output("${out.stdout}${out.stderr}") }
+}
+
+// Show the paths of the learner's files, and remove lines that only help Blood developers.
+fn clean_output(text: str) -> str {
+    let out = ""
+    for line in text.lines() {
+        let noise = line.starts_with("query-v2 ") || line.trim().starts_with("rerun: ")
+            || line.starts_with("listed=") || line.starts_with("ok listed=")
+            || line == "backtrace:" || line.starts_with("  #")
+        if !noise {
+            out.push(line.replace(".bloodlings/current/", "exercises/"))
+            out.push("\n")
+        }
+    }
+    out
+}
+
+fn progress_bar(done: u64, total: u64) -> str {
+    let width: u64 = 30
+    let bar = ""
+    for i in 0..width {
+        if i * total < done * width {
+            bar.push("#")
+        } else {
+            bar.push("-")
+        }
+    }
+    "Progress: [$bar] $done/$total"
+}
+
+// The names that `key` selects. A number such as 7 selects the name that starts with "07_".
+// Other text selects every name that contains it.
+fn matching(names: Vec<str>, key: str) -> Vec<str> {
+    let parts = key.split("/")
+    let leaf = parts[parts.len() - 1].replace(".blood", "")
+    let number = std.num.parse_u64(leaf) ?? std.u64.MAX
+    let prefix = if number < 10 { "0${number}_" } else { "${number}_" }
+    let found: Vec<str> = []
+    for name in names {
+        let hit = if number == std.u64.MAX { name.contains(leaf) } else { name.starts_with(prefix) }
+        if hit {
+            found.push(name.clone())
+        }
+    }
+    found
+}
+
+// The one exercise that `key` selects, or `.None` after an error message.
+fn find_exercise(root: str, key: str) -> Option<str> needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
+    let found = matching(names_in("$root/exercises")?, key)
+    if found.len() == 1 {
+        return .Some(found[0].clone())
+    }
+    if found.is_empty() {
+        std.sys.Stdio.eprintln("bloodlings: no exercise matches '$key'")
+    } else {
+        std.sys.Stdio.eprintln("bloodlings: '$key' matches more than one exercise. Use more of its name.")
+    }
+    .None
+}
+
+fn exercise_path(root: str, name: str) -> str {
+    "$root/exercises/$name.blood"
+}
+
+// The first exercise that does not pass, with its output. `.None` when all of them pass.
+fn first_failure(root: str) -> Option<(str, Outcome, u64)> needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { std.sys.IoError } {
+    let done: u64 = 0
+    for name in names_in("$root/exercises")? {
+        let outcome = test_file(root, exercise_path(root, name), name)?
+        if !outcome.passed {
+            return .Some((name.clone(), outcome, done))
+        }
+        done += 1
+    }
+    .None
+}
+
+// Check the exercises in order. Give true when all of them pass.
+fn next(root: str, watching: bool) -> bool needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
+    let total = names_in("$root/exercises")?.len()
+    let .Some((name, outcome, done)) = first_failure(root)? else {
+        say(progress_bar(total, total))?
+        say("All exercises pass. Well done!")?
+        return true
+    }
+    say("\n✗ $name does not pass yet.\n")?
+    std.sys.Stdio.write_out(outcome.output)?
+    say(progress_bar(done, total))?
+    if watching {
+        say("Edit exercises/$name.blood and save it.")?
+    } else {
+        say("Edit exercises/$name.blood, then run ./bloodlings again.")?
+    }
+    say("If you are stuck, run ./bloodlings hint.")?
+    false
+}
+
+// Changes when any exercise file changes.
+fn fingerprint(root: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let all = ""
+    for name in names_in("$root/exercises")? {
+        all.push(std.sys.Fs.read_text(exercise_path(root, name))?)
+    }
+    all
+}
+
+fn watch(root: str) needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock } fails { std.sys.IoError, std.Malformed } {
+    while true {
+        std.sys.Stdio.write_out("\u{1b}[2J\u{1b}[H")?
+        let before = fingerprint(root)?
+        if next(root, true)? {
+            return
+        }
+        say("Watching for changes. Press Ctrl-C to stop.")?
+        while fingerprint(root)? == before {
+            std.sys.Clock.sleep(std.time.seconds(1))
+        }
+    }
+}
+
+fn hint(root: str, key: Option<str>) -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
+    let name = if key is .Some(k) {
+        let .Some(found) = find_exercise(root, k)? else { return 2 }
+        found
+    } else {
+        let .Some((found, _, _)) = first_failure(root)? else {
+            say("All exercises pass. There is no hint to show.")?
+            return 0
+        }
+        found
+    }
+    say("Hint for $name:\n")?
+    std.sys.Stdio.write_out(std.sys.Fs.read_text("$root/hints/$name.txt")?)?
+    0
+}
+
+fn run_one(root: str, key: str) -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
+    let .Some(name) = find_exercise(root, key)? else { return 2 }
+    let outcome = test_file(root, exercise_path(root, name), name)?
+    if outcome.passed {
+        say("✓ $name passes.")?
+        return 0
+    }
+    say("✗ $name does not pass yet.\n")?
+    std.sys.Stdio.write_out(outcome.output)?
+    1
+}
+
+fn list(root: str) needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
+    for name in names_in("$root/exercises")? {
+        let mark = if test_file(root, exercise_path(root, name), name)?.passed { "✓" } else { "✗" }
+        say("$mark $name")?
+    }
+}
+
+// The compiler version that a manifest pins, or "" when it pins none.
+fn toolchain_pin(manifest: str) -> str {
+    for line in manifest.lines() {
+        let t = line.trim()
+        if t.starts_with("toolchain:") {
+            let parts = t.split("\"")
+            if parts.len() >= 2 {
+                return parts[1].clone()
+            }
+        }
+    }
+    ""
+}
+
+// For CI: each exercise fails as shipped, its solution passes, and it has a hint.
+fn check(root: str) -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
+    say(blood(root, ["--version"])?.stdout.trim())?
+    let exercises = names_in("$root/exercises")?
+    let solutions = names_in("$root/solutions")?
+    let problems: u64 = 0
+    for name in exercises {
+        if !std.sys.Fs.exists("$root/hints/$name.txt")? {
+            say("✗ $name: hints/$name.txt is missing")?
+            problems += 1
+        }
+        if !solutions.contains(name) {
+            say("✗ $name: solutions/$name.blood is missing")?
+            problems += 1
+            continue
+        }
+        if test_file(root, exercise_path(root, name), name)?.passed {
+            say("✗ $name: the exercise passes as shipped, but it must fail")?
+            problems += 1
+        }
+        let solved = test_file(root, "$root/solutions/$name.blood", name)?
+        if solved.passed {
+            say("✓ $name")?
+        } else {
+            say("✗ $name: the solution does not pass")?
+            std.sys.Stdio.write_out(solved.output)?
+            problems += 1
+        }
+    }
+    for name in solutions {
+        if !exercises.contains(name) {
+            say("✗ $name: the solution has no exercise")?
+            problems += 1
+        }
+    }
+    let course_pin = toolchain_pin(std.sys.Fs.read_text("$root/package.blood")?)
+    let runner_pin = toolchain_pin(std.sys.Fs.read_text("$root/runner/package.blood")?)
+    if course_pin != runner_pin {
+        say("✗ package.blood pins $course_pin, but runner/package.blood pins $runner_pin")?
+        problems += 1
+    }
+    std.sys.Fs.remove_tree("$root/.bloodlings/current")?
+    if problems > 0 {
+        say("$problems problem(s) found.")?
+        return 1
+    }
+    say("All exercises fail as shipped and pass with their solutions.")?
+    0
+}
+
+fn run(args: Vec<str>) -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock } fails { std.sys.IoError, std.Malformed } {
+    let .Some(root) = find_root()? else {
+        std.sys.Stdio.eprintln("bloodlings: run this from the Bloodlings folder.")
+        return 2
+    }
+    // Download the test dependencies in package.lock. This is fast when they are already present.
+    let fetched = blood(root, ["pkg", "fetch"])?
+    if !succeeded(fetched) {
+        std.sys.Stdio.eprintln("${fetched.stdout}${fetched.stderr}")
+        std.sys.Stdio.eprintln("bloodlings: 'blood pkg fetch' failed. The first run needs an internet connection.")
+        return 2
+    }
+    let command = args.get_cloned(0) ?? ""
+    let key = args.get_cloned(1)
+    match command {
+        c if c == "" => if next(root, false)? { 0 } else { 1 },
+        c if c == "watch" => {
+            watch(root)?
+            0
+        }
+        c if c == "hint" => hint(root, key)?,
+        c if c == "run" && key.is_some() => run_one(root, key ?? "")?,
+        c if c == "list" => {
+            list(root)?
+            0
+        }
+        c if c == "check" => check(root)?,
+        c if c == "help" || c == "-h" || c == "--help" => {
+            say(USAGE)?
+            0
+        }
+        _ => {
+            std.sys.Stdio.eprintln(USAGE)
+            2
+        }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        try {
+            run(std.os.args())?
+        } catch {
+            std.sys.IoError { path, .. } => {
+                std.sys.Stdio.eprintln("bloodlings: a file or process operation failed: $path")
+                2
+            }
+            std.Malformed { .. } => {
+                std.sys.Stdio.eprintln("bloodlings: an exercise or hint file is not valid UTF-8")
+                2
+            }
+        }
+    }
+}

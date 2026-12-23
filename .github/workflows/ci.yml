@@ -32,7 +32,13 @@ jobs:
 
       # `pinned` uses the version in package.blood. `local` ignores the pin
       # and uses the latest release, which the installer made the default.
+      - name: Test the runner
+        env:
+          BLOOD_TOOLCHAIN: ${{ matrix.toolchain == 'latest' && 'local' || '' }}
+        working-directory: runner
+        run: blood test
+
       - name: Check exercises
         env:
           BLOOD_TOOLCHAIN: ${{ matrix.toolchain == 'latest' && 'local' || '' }}
-        run: scripts/check-exercises.sh
+        run: ./bloodlings check

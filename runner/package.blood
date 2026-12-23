@@ -1,0 +1,7 @@
+// The Bloodlings runner. `./bloodlings` starts it with `blood run runner/main.blood`.
+// Keep `toolchain` the same as in ../package.blood. `./bloodlings check` compares them.
+Package {
+    name: "runner"
+    entry: "runner.main"
+    toolchain: "0.0.19"
+}

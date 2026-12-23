@@ -1,0 +1,33 @@
+namespace runner
+
+test "clean_output removes noise lines and shows the learner's path" {
+    let raw = """
+query-v2 test scope=workspace
+  fail cases=1: blood trap: integer_overflow at .bloodlings/current/05_overflow.blood:13
+backtrace:
+  #0 bloodlings_overflow.total (0x55)
+  rerun: blood test overflow.t --engine native
+listed=0 picked=1 executed=1 passed=0 failed=1 skipped=0 refused=0
+"""
+    assert clean_output(raw) == "  fail cases=1: blood trap: integer_overflow at exercises/05_overflow.blood:13\n"
+}
+
+test "a number selects by prefix and other text selects by substring" {
+    let names: Vec<str> = ["07_interpolation", "09_for_loops", "10_loop_state", "107_extra"]
+    assert matching(names, "7") == ["07_interpolation"]
+    assert matching(names, "107") == ["107_extra"]
+    assert matching(names, "exercises/10_loop_state.blood") == ["10_loop_state"]
+    assert matching(names, "loop").len() == 2
+    assert matching(names, "nothing").is_empty()
+}
+
+test "toolchain_pin reads the pinned version" {
+    assert toolchain_pin("Package {\n    name: \"x\"\n    toolchain: \"0.0.19\"\n}\n") == "0.0.19"
+    assert toolchain_pin("Package { name: \"x\" }\n") == ""
+}
+
+test "progress_bar fills in proportion" {
+    assert progress_bar(0, 60) == "Progress: [------------------------------] 0/60"
+    assert progress_bar(30, 60) == "Progress: [###############---------------] 30/60"
+    assert progress_bar(60, 60) == "Progress: [##############################] 60/60"
+}
