@@ -302,3 +302,7 @@ The command writes the site to `site/dist/`.
 Each push to `main` builds the site and deploys it to Cloudflare Workers.
 The deploy needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
 `wrangler.jsonc` holds the Cloudflare settings.
+
+## Licence
+
+Bloodlings uses the [MIT licence](LICENSE).
