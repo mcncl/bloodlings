@@ -1,0 +1,174 @@
+// The blood that drips from the mascot on the home page. The build compiles it into site/dist/bloodlings.wasm.
+// site/drip.js finds the boxes that are in the way, calls `bl_drip` for each frame, and draws the drops.
+namespace site
+
+// A drop is six numbers: x, y, x speed, y speed, radius, and the box that it runs down.
+// The radius is 0 when the slot is free. The box is -1 while the drop falls.
+const DROP: u64 = 6
+// A box is four numbers: left, top, right, bottom. A letter is many thin boxes, one for each stroke in each column.
+const BOX: u64 = 4
+
+const GRAVITY: f32 = 1000.0
+const RUN_SPEED: f32 = 90.0
+// The blood that a drop leaves behind, as radius lost for each pixel that it runs.
+const LOST: f32 = 0.025
+const SMALLEST: f32 = 1.5
+// A drop of this radius or more throws two droplets when it lands.
+const SPLASHES: f32 = 4.5
+// A slower landing, such as inside a letter, throws none.
+const SPLASH_SPEED: f32 = 150.0
+
+// Move each drop by `dt` seconds. `chance`, from 0 to 1, varies the splash. A drop below `floor` is gone.
+@export("bl_drip")
+pub fn drip_step(mut drops: [f32], boxes: [f32], dt: f32, chance: f32, floor: f32) {
+    for slot in 0..drops.len() / DROP {
+        let d = slot * DROP
+        if drops[d + 4] <= 0.0 {
+            continue
+        }
+        if drops[d + 5] >= 0.0 {
+            run(mut drops, d, boxes, dt)
+        } else {
+            fall(mut drops, d, boxes, dt, chance)
+        }
+        if drops[d + 4] < SMALLEST || drops[d + 1] > floor {
+            drops[d + 4] = 0.0
+        }
+    }
+}
+
+// Run down the front of the box. At the bottom edge, let go.
+fn run(mut drops: [f32], d: u64, boxes: [f32], dt: f32) {
+    let bottom = boxes[drops[d + 5].to_u64() * BOX + 3]
+    drops[d + 1] += RUN_SPEED * dt
+    drops[d + 4] -= RUN_SPEED * dt * LOST
+    if drops[d + 1] >= bottom {
+        drops[d + 1] = bottom
+        drops[d + 3] = 0.0
+        drops[d + 5] = -1.0
+    }
+}
+
+// Fall, and land on the first top edge in the way. A drop that catches an edge with its side moves onto it.
+fn fall(mut drops: [f32], d: u64, boxes: [f32], dt: f32, chance: f32) {
+    let from = drops[d + 1]
+    drops[d + 3] += GRAVITY * dt
+    drops[d] += drops[d + 2] * dt
+    let x = drops[d]
+    let to = from + drops[d + 3] * dt
+    drops[d + 1] = to
+    let reach = drops[d + 4] * 0.5
+    let hit = -1.0f32
+    let edge = to
+    let shift = 0.0f32
+    for i in 0..boxes.len() / BOX {
+        let top = boxes[i * BOX + 1]
+        if top < from || top > edge {
+            continue
+        }
+        let left = boxes[i * BOX]
+        let right = boxes[i * BOX + 2]
+        let off = if x < left { left - x } else if x > right { right - x } else { 0.0f32 }
+        if off.abs() <= reach && (hit < 0.0 || top < edge || off.abs() < shift.abs()) {
+            hit = i.to_f32()
+            edge = top
+            shift = off
+        }
+    }
+    if hit < 0.0 {
+        return
+    }
+    let speed = drops[d + 3]
+    drops[d] = x + shift
+    drops[d + 1] = edge
+    drops[d + 2] = 0.0
+    drops[d + 3] = 0.0
+    drops[d + 5] = hit
+    let size = drops[d + 4]
+    if size >= SPLASHES && speed >= SPLASH_SPEED {
+        drops[d + 4] = size * 0.88
+        throw_droplet(mut drops, x, edge - 1.0, -60.0 - 90.0 * chance, size * 0.36)
+        throw_droplet(mut drops, x, edge - 1.0, 150.0 - 90.0 * chance, size * 0.3)
+    }
+}
+
+// Put a droplet in a free slot. If there is none, the splash is smaller.
+fn throw_droplet(mut drops: [f32], x: f32, y: f32, speed: f32, size: f32) {
+    for slot in 0..drops.len() / DROP {
+        let d = slot * DROP
+        if drops[d + 4] <= 0.0 {
+            drops[d] = x
+            drops[d + 1] = y
+            drops[d + 2] = speed
+            drops[d + 3] = -230.0
+            drops[d + 4] = size
+            drops[d + 5] = -1.0
+            return
+        }
+    }
+}
+
+// One drop at (50, 0) in the first of four slots.
+fn one_drop() -> Vec<f32> {
+    let drops: Vec<f32> = [50.0, 0.0, 0.0, 0.0, 8.0, -1.0]
+    for _ in 0..18 {
+        drops.push(0.0)
+    }
+    drops
+}
+
+test "a fast drop lands on the higher of two boxes, and throws droplets both ways" {
+    let drops = one_drop()
+    let boxes: Vec<f32> = [0.0, 60.0, 100.0, 80.0, 0.0, 20.0, 100.0, 40.0]
+    drip_step(mut drops, boxes, 0.5, 0.5, 1000.0)
+    assert drops[1] == 20.0
+    assert drops[5] == 1.0
+    assert drops[8] < 0.0 && drops[10] > 0.0
+    assert drops[14] > 0.0 && drops[16] > 0.0
+}
+
+test "a drop misses a box beside it, and is gone below the floor" {
+    let drops = one_drop()
+    let boxes: Vec<f32> = [60.0, 20.0, 100.0, 40.0]
+    drip_step(mut drops, boxes, 0.1, 0.5, 1000.0)
+    drip_step(mut drops, boxes, 0.4, 0.5, 1000.0)
+    assert drops[5] == -1.0
+    assert drops[4] == 8.0
+    drip_step(mut drops, boxes, 0.1, 0.5, 200.0)
+    assert drops[4] == 0.0
+}
+
+test "a drop runs down a box, gets smaller, and falls from the bottom onto the next box" {
+    let drops = one_drop()
+    let boxes: Vec<f32> = [40.0, 20.0, 60.0, 50.0, 40.0, 90.0, 60.0, 120.0]
+    let landed = false
+    let size = drops[4]
+    for _ in 0..120 {
+        drip_step(mut drops, boxes, 0.016, 0.5, 1000.0)
+        assert drops[4] <= size
+        size = drops[4]
+        if drops[5] == 1.0 {
+            landed = true
+            break
+        }
+        assert drops[1] < 90.0
+    }
+    assert landed
+    assert size < 7.0
+}
+
+test "a drop that catches an edge with its side moves onto the edge" {
+    let drops = one_drop()
+    let boxes: Vec<f32> = [53.0, 20.0, 54.0, 40.0, 52.0, 20.0, 53.0, 40.0]
+    drip_step(mut drops, boxes, 0.5, 0.5, 1000.0)
+    assert drops[5] == 1.0
+    assert drops[0] == 52.0
+}
+
+test "a slow landing throws no droplets" {
+    let drops = one_drop()
+    let boxes: Vec<f32> = [0.0, 5.0, 100.0, 40.0]
+    drip_step(mut drops, boxes, 0.1, 0.5, 1000.0)
+    assert drops[5] == 0.0
+    assert drops[10] == 0.0
+}

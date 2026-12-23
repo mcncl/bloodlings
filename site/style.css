@@ -63,6 +63,12 @@ main { max-width: 920px; margin: 0 auto; padding: 8px 24px 48px; }
 .hero h1 { font-size: 3rem; margin: 8px 0 0; letter-spacing: -0.02em; }
 .tagline { font-size: 1.25rem; color: var(--muted); margin: 8px 0 24px; }
 
+/* The blood that drips from the mascot. site/drip.js draws it over the home page. */
+.blood { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; fill: #d23b39; }
+.blood .light { fill: #ff9a55; }
+.blood .dark { fill: #8f1a17; }
+.blood .stain { transition: opacity 3s; }
+
 .button {
   display: inline-block;
   margin: 4px 6px;

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/bloodlings.png" alt="A red blood drop reading a book" width="200">
+<img src="assets/bloodlings.png" alt="A deadpan red blood drop, spattered with blood, reading a book" width="200">
 
 # Bloodlings
 
@@ -246,7 +246,7 @@ The course has 60 exercises in nine sections.
 | `bloodlings` | A short launcher. It runs `blood run runner/main.blood`. |
 | `runner/` | The runner, written in Blood, with its own `package.blood` and tests. |
 | `site/` | The [bloodlings.dev](https://bloodlings.dev) site generator, written in Blood. Its lesson editor is Blood compiled to WebAssembly. |
-| `assets/` | The Bloodlings logo. |
+| `assets/` | The Bloodlings mascot, and the drop that falls from him on the home page. |
 | `package.blood` | The package manifest. It pins the Blood version and adds the `verify` test package. |
 | `package.lock` | The exact version of `verify`. |
 | `wrangler.jsonc` | The Cloudflare Workers settings for the site. |
@@ -291,6 +291,7 @@ The site at [bloodlings.dev](https://bloodlings.dev) comes from this repository.
 A Blood program in `site/` turns the README, the exercises and the hints into HTML.
 It also runs each exercise and shows the failure on the lesson page, so a build takes more than a minute.
 The lesson editor is `site/web.blood`, compiled to WebAssembly. It highlights the learner's code and shows the learner's changes.
+The same file holds `site/drip.blood`, which moves the blood that drips from the mascot on the home page.
 
 The editor build needs Clang 19 or later and `wasm-ld`. On Debian and Ubuntu, install the `clang-19` and `lld-19` packages, and put `/usr/lib/llvm-19/bin` first on your `PATH`.
 

@@ -147,7 +147,7 @@ fn page(title: str, prefix: str, body: str) -> str {
 <meta name="description" content="Learn the Blood programming language by fixing small broken programs.">
 <link rel="icon" href="${prefix}bloodlings.png">
 <link rel="stylesheet" href="${prefix}style.css">
-<script type="module" src="${prefix}progress.js"></script>
+<script type="module" src="${prefix}progress.js"></script>${if prefix == "" { "\n<script type=\"module\" src=\"drip.js\"></script>" } else { "" }}
 </head>
 <body>
 <header class="bar">
@@ -176,7 +176,7 @@ fn continue_link(lessons: Vec<Lesson>, prefix: str) -> str {
 fn home_page(lessons: Vec<Lesson>, sample: str) -> str {
     page("Bloodlings: learn Blood by fixing small programs", "", """
 <section class="hero">
-<img src="bloodlings.png" alt="A red blood drop reading a book" width="160" height="160">
+<img src="bloodlings.png" alt="A deadpan red blood drop, spattered with blood, reading a book" width="220" height="220">
 <h1>Bloodlings</h1>
 <p class="tagline">Learn the Blood language by fixing ${lessons.len()} small broken programs.</p>
 <p class="actions">${continue_link(lessons, "lessons/")} <a class="button quiet" href="lessons/">Browse the lessons</a></p>
@@ -318,7 +318,9 @@ fn build(root: str) -> Option<u64> needs { std.sys.Fs, std.sys.Process, std.sys.
     let _ = std.sys.Fs.copy_file("$root/site/style.css", "$dist/style.css")?
     let _ = std.sys.Fs.copy_file("$root/site/editor.js", "$dist/editor.js")?
     let _ = std.sys.Fs.copy_file("$root/site/progress.js", "$dist/progress.js")?
+    let _ = std.sys.Fs.copy_file("$root/site/drip.js", "$dist/drip.js")?
     let _ = std.sys.Fs.copy_file("$root/assets/bloodlings.png", "$dist/bloodlings.png")?
+    let _ = std.sys.Fs.copy_file("$root/assets/drop.png", "$dist/drop.png")?
 
     let readme = std.sys.Fs.read_text("$root/README.md")?
     std.sys.Fs.make_dir_all("$dist/install")?
@@ -346,7 +348,7 @@ fn build(root: str) -> Option<u64> needs { std.sys.Fs, std.sys.Process, std.sys.
     .Some(names.len())
 }
 
-// Compile site/web.blood to bloodlings.wasm for the lesson editor. On failure, return what `blood build` printed.
+// Compile site/web.blood and site/drip.blood to bloodlings.wasm. On failure, return what `blood build` printed.
 fn build_wasm(root: str) -> Option<str> needs { std.sys.Process } fails { std.sys.IoError } {
     let cmd = std.sys.command("blood")
     for a in ["build", "site.web_root", "--cdylib", "--target", "wasm32-unknown-unknown", "-o", "dist/bloodlings.wasm"] {
