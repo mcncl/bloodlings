@@ -160,7 +160,7 @@ fn next(root: str, watching: bool) -> bool needs { std.sys.Fs, std.sys.Process, 
     let total = names_in("$root/exercises")?.len()
     let .Some((name, outcome, done)) = first_failure(root)? else {
         say(progress_bar(total, total))?
-        say("All exercises pass. Well done!")?
+        say("All exercises pass. Well done! For more to build, see \"Build next\" in README.md.")?
         return true
     }
     say("\n✗ $name does not pass yet.\n")?

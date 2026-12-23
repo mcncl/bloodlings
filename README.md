@@ -249,6 +249,29 @@ The comments at the top of the file show the command.
 | 64 | `calculator` | A calculator that reads sums, with brackets |
 | 65 | `web_server` | A web server that answers your browser |
 
+## Build next
+
+When you finish the course, build one of these. They use Blood's own packages, and each one teaches something new.
+
+| Build | You learn | Packages |
+| --- | --- | --- |
+| Snake in your terminal | Key presses, timers and drawing | `tui` |
+| A GitHub star counter | Web requests, and tests that need no network | `http` |
+| A link shortener | Routes, SQL and stored data | `http`, `bsqlite` |
+| A blog generator | Markdown, HTML and many files | `md` |
+| A drum machine | Sound waves, rhythm and WAV files | `audio` |
+
+Start a project outside this folder, then add a package:
+
+```zsh
+blood new snake
+cd snake
+blood pkg add tui
+```
+
+Some packages need permissions, for example to use the network. Then `blood pkg add` changes nothing and prints the lines to add to `package.blood`.
+Add them, then run `blood pkg lock`. `blood guide packages` lists every package.
+
 ## How the repository works
 
 | Path | Contents |

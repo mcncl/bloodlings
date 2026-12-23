@@ -209,8 +209,8 @@ ${markdown(between(readme, "## Before you start", "## Curriculum"))}
 """)
 }
 
-// One card for each lesson, under a heading for each section.
-fn lessons_page(rows: Vec<Row>, lessons: Vec<Lesson>) -> str {
+// One card for each lesson, under a heading for each section. The README's ideas for more projects come last.
+fn lessons_page(rows: Vec<Row>, lessons: Vec<Lesson>, readme: str) -> str {
     let cards = ""
     let section = ""
     for lesson in lessons {
@@ -237,6 +237,7 @@ ${markdown(row.learn)}</a></li>
 <p>The course has ${lessons.len()} exercises. Each exercise teaches one idea. The last section has projects: whole programs that you finish and then use.</p>
 <p class="progress">${continue_link(lessons, "")} <span class="count" hidden><progress max="${lessons.len()}" value="0" aria-label="Lessons done"></progress> <span></span></span></p>
 $cards</ul>
+${markdown(between(readme, "## Build next", "## How the repository works"))}
 """)
 }
 
@@ -335,7 +336,7 @@ fn build(root: str) -> Option<u64> needs { std.sys.Fs, std.sys.Process, std.sys.
     }
     let sample = parse_lesson("sample", std.sys.Fs.read_text("$root/site/sample.blood")?).code.replace("namespace site\n\n", "")
     std.sys.write_text("$dist/index.html", home_page(lessons, sample))?
-    std.sys.write_text("$dist/lessons/index.html", lessons_page(rows, lessons))?
+    std.sys.write_text("$dist/lessons/index.html", lessons_page(rows, lessons, readme))?
     for i in 0..names.len() {
         let name = names[i]
         let .Some(failure) = failure_of(root, name)? else { return .None }
