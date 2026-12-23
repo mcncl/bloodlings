@@ -52,4 +52,5 @@ jobs:
         working-directory: site
         run: |
           blood pkg fetch
+          blood test
           blood run

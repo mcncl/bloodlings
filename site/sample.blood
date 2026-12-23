@@ -1,0 +1,16 @@
+// The code sample on the home page. The build shows everything below the namespace line.
+// It is a real test, so `blood test` in site/ fails if a new Blood version breaks the sample.
+namespace site
+
+fn high_score() -> u64 needs { std.sys.Fs } {
+    let text = std.sys.Fs.read_text("score.txt") ?? ""
+    std.num.parse_u64(text.trim()) ?? 0
+}
+
+test "read the high score from a file" {
+    provide { std.sys.MemFs } {
+        assert high_score() == 0
+        std.sys.write_text("score.txt", "9000\n")?
+        assert high_score() == 9000
+    }
+}
