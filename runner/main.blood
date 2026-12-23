@@ -12,7 +12,7 @@ usage: ./bloodlings [command]
   hint [NAME]    Show the hint for NAME, or for the current exercise.
   run NAME       Check one exercise, for example `./bloodlings run 03`.
   list           Show the status of every exercise.
-  check          Check that each exercise fails and its solution passes. CI runs this.
+  check          Check each exercise, solution, hint and curriculum row. CI runs this.
   help           Show this help.
 
 Set BLOODLINGS_ENGINE=vm to run tests without Clang. Seven exercises need Clang.
@@ -247,12 +247,45 @@ fn toolchain_pin(manifest: str) -> str {
     ""
 }
 
-// For CI: each exercise fails as shipped, its solution passes, and it has a hint.
+// The exercises that the README curriculum lists, as "NN_name", in order.
+// A curriculum row starts with a number cell, then the name in backticks: | 07 | `interpolation` | .. |
+fn curriculum(readme: str) -> Vec<str> {
+    let listed: Vec<str> = []
+    for line in readme.lines() {
+        let cells = line.split("|")
+        if !line.starts_with("|") || cells.len() < 4 {
+            continue
+        }
+        let number = cells[1].trim()
+        let name = cells[2].trim()
+        let is_number = (std.num.parse_u64(number) ?? std.u64.MAX) != std.u64.MAX
+        if is_number && name.len() > 2 && name.starts_with("`") && name.ends_with("`") {
+            listed.push("${number}_${name[1..name.len() - 1]}")
+        }
+    }
+    listed
+}
+
+// For CI: each exercise fails as shipped, its solution passes, it has a hint,
+// and the README curriculum lists it.
 fn check(root: str) -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
     say(blood(root, ["--version"])?.stdout.trim())?
     let exercises = names_in("$root/exercises")?
     let solutions = names_in("$root/solutions")?
     let problems: u64 = 0
+    let listed = curriculum(std.sys.Fs.read_text("$root/README.md")?)
+    for name in exercises {
+        if !listed.contains(name) {
+            say("✗ $name: the README curriculum does not list it")?
+            problems += 1
+        }
+    }
+    for name in listed {
+        if !exercises.contains(name) {
+            say("✗ $name: the README curriculum lists it, but exercises/$name.blood is missing")?
+            problems += 1
+        }
+    }
     for name in exercises {
         if !std.sys.Fs.exists("$root/hints/$name.txt")? {
             say("✗ $name: hints/$name.txt is missing")?

@@ -31,3 +31,21 @@ test "progress_bar fills in proportion" {
     assert progress_bar(30, 60) == "Progress: [###############---------------] 30/60"
     assert progress_bar(60, 60) == "Progress: [##############################] 60/60"
 }
+
+test "curriculum reads only the numbered rows of the curriculum tables" {
+    let readme = """
+| Command | What it does |
+| --- | --- |
+| `./bloodlings` | Check the exercises in order. |
+
+| # | Exercise | You learn |
+| --- | --- | --- |
+| 01 | `hello` | `namespace`, `fn`, `test` and `assert` |
+| 17 | `match_guards` | `x if cond =>` arms and arm order |
+
+| Path | Contents |
+| --- | --- |
+| `runner/` | The runner. |
+"""
+    assert curriculum(readme) == ["01_hello", "17_match_guards"]
+}

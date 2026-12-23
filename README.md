@@ -98,7 +98,7 @@ You do not need to install the pinned version yourself.
 | `./bloodlings hint 07` | Show the hint for exercise 07. |
 | `./bloodlings run 07` | Check exercise 07 only. |
 | `./bloodlings list` | Show which exercises pass. |
-| `./bloodlings check` | Check that each exercise fails and its solution passes. CI runs this. |
+| `./bloodlings check` | Check that each exercise fails, its solution passes, it has a hint, and the curriculum lists it. CI runs this. |
 
 If you do not have Clang, run the tests on Blood's interpreter:
 
