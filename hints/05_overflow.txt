@@ -1,0 +1,3 @@
+`a + b` adds two `u8` values, so the sum must also fit in a `u8`.
+The conversion to `u64` comes too late, after the overflow.
+Convert each value before you add: `a.to_u64() + b.to_u64()`.

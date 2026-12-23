@@ -1,0 +1,29 @@
+// Exercise 14: Enums and match
+//
+// An `enum` value is one of a fixed set of variants. A variant can hold data:
+//
+//     enum Shape { Dot, Square(u64), Rect { w: u64, h: u64 } }
+//
+// Write a variant with a dot, as in `.Square(3)`. Write `Shape.Square(3)` if Blood cannot find the type.
+// `match` finds the first arm whose pattern fits the value, and binds the data in it.
+// A `match` must cover every variant. The compiler refuses a `match` that does not.
+//
+// This file does not compile. Fix `area`.
+
+namespace enums_and_match
+
+enum Shape { Dot, Square(u64), Rect { w: u64, h: u64 } }
+
+fn area(s: Shape) -> u64 {
+    match s {
+        .Dot => 0,
+        .Square(side) => side * side,
+        .Rect { w, h } => w * h,
+    }
+}
+
+test "area works for every shape" {
+    assert area(.Dot) == 0
+    assert area(.Square(3)) == 9
+    assert area(Shape.Rect { w: 2, h: 5 }) == 10
+}

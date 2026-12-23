@@ -1,0 +1,2 @@
+The tea line does not give `qty`, so the compiler refuses it.
+Write a default value in the struct declaration: `qty: u64 = 1`.

@@ -1,0 +1,2 @@
+`out` is your own copy of `dir`, so you can change it.
+Replace each `out = out + text` line with `out.push(text)`.

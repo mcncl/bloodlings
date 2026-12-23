@@ -1,0 +1,3 @@
+The test compares the value from greet() with "hello, blood".
+The failure message shows the value that greet() gives now.
+Change the text in greet() so that the two values are equal.

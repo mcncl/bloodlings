@@ -1,0 +1,18 @@
+// Exercise 05: Checked arithmetic
+//
+// Blood checks `+`, `-` and `*` on integers.
+// If a result does not fit in its type, the program stops with the trap `integer_overflow`.
+// A trap is a bug in the program. You cannot catch a trap.
+// A `u8` holds the values 0 to 255. Thus `200 + 100` does not fit in a `u8`.
+//
+// The test stops with a trap. Change `total` so that the sum fits. Do not change the parameter types.
+
+namespace overflow
+
+fn total(a: u8, b: u8) -> u64 {
+    a.to_u64() + b.to_u64()
+}
+
+test "two full baskets" {
+    assert total(200, 100) == 300
+}

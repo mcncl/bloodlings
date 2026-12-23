@@ -1,0 +1,24 @@
+// Exercise 09: for loops and ranges
+//
+// `for i in 0..n` counts from 0 to n - 1. The range does not include its end.
+// `for i in 1..=n` counts from 1 to n. The `=` puts the end in the range.
+// `for x in xs` gives each item of the vector `xs` in turn.
+// `total += i` is short for `total = total + i`. The operators `-=` and `*=` also exist.
+//
+// The test fails. Fix the range in `factorial`.
+
+namespace for_loops
+
+// The factorial of n is 1 * 2 * ... * n.
+fn factorial(n: u64) -> u64 {
+    let product: u64 = 1
+    for i in 1..n {
+        product *= i
+    }
+    product
+}
+
+test "factorial multiplies 1 to n" {
+    assert factorial(1) == 1
+    assert factorial(5) == 120
+}

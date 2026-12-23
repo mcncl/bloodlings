@@ -1,0 +1,196 @@
+#!/usr/bin/env bash
+# Runs the Bloodlings exercises in order and shows your progress.
+# Run `./bloodlings help` for the commands.
+set -u
+
+root=$(cd "$(dirname "$0")" && pwd)
+current="$root/.bloodlings/current"
+watching=0
+
+usage() {
+    cat <<'EOF'
+usage: ./bloodlings [command]
+
+  (no command)   Check the exercises in order. Stop at the first one that fails.
+  watch          Do the same, then check again each time you save an exercise.
+  hint [NAME]    Show the hint for NAME, or for the current exercise.
+  run NAME       Check one exercise, for example `./bloodlings run 03`.
+  list           Show the status of every exercise.
+  help           Show this help.
+
+Set BLOODLINGS_ENGINE=vm to run tests without Clang.
+EOF
+}
+
+# Exercise paths, in order. The number at the start of each name sets the order.
+files=("$root"/exercises/*.blood)
+
+name_of() {
+    basename "$1" .blood
+}
+
+# find_exercise NAME: print the path of the one exercise that matches NAME.
+find_exercise() {
+    local key prefix="*" file found="" count=0
+    key=$(basename "$1" .blood)
+    # A number such as 7 or 07 names the exercise that starts with that number.
+    case "$key" in
+        *[!0-9]*) ;;
+        *) key=$(printf '%02d_' "$((10#$key))"); prefix="" ;;
+    esac
+    for file in "${files[@]}"; do
+        # shellcheck disable=SC2254
+        case "$(name_of "$file")" in
+            $prefix"$key"*) found="$file"; count=$((count + 1)) ;;
+        esac
+    done
+    if [ "$count" -eq 0 ]; then
+        echo "bloodlings: no exercise matches '$1'" >&2
+        return 1
+    fi
+    if [ "$count" -gt 1 ]; then
+        echo "bloodlings: '$1' matches more than one exercise. Use more of its name." >&2
+        return 1
+    fi
+    echo "$found"
+}
+
+# check FILE: test one exercise. Put the compiler output in $output.
+# Return 0 if every test passes.
+check() {
+    local args=()
+    if [ -n "${BLOODLINGS_ENGINE:-}" ]; then
+        args=(--engine "$BLOODLINGS_ENGINE")
+    fi
+    mkdir -p "$current"
+    rm -f "$current"/*.blood
+    cp "$1" "$current/"
+    output=$(cd "$root" && blood test ${args[@]+"${args[@]}"} 2>&1)
+    local status=$?
+    # Show the paths of the learner's files, and remove lines that only help Blood developers.
+    output=$(printf '%s\n' "$output" |
+        sed -e 's|\.bloodlings/current/|exercises/|g' \
+            -e '/^query-v2 /d' -e '/^ *rerun: /d' -e '/^listed=/d' -e '/^ok listed=/d' \
+            -e '/^backtrace:$/d' -e '/^  #[0-9]/d')
+    return $status
+}
+
+progress_bar() {
+    local done=$1 total=$2 width=30 bar="" i
+    for ((i = 0; i < width; i++)); do
+        if [ $((i * total)) -lt $((done * width)) ]; then bar="$bar#"; else bar="$bar-"; fi
+    done
+    echo "Progress: [$bar] $done/$total"
+}
+
+# next: check the exercises in order. Return 0 if all of them pass.
+next() {
+    local total=${#files[@]} done=0 file
+    for file in "${files[@]}"; do
+        if check "$file"; then
+            done=$((done + 1))
+            continue
+        fi
+        echo
+        echo "✗ $(name_of "$file") does not pass yet."
+        echo
+        printf '%s\n' "$output"
+        echo
+        progress_bar "$done" "$total"
+        if [ "$watching" = 1 ]; then
+            echo "Edit exercises/$(name_of "$file").blood and save it."
+        else
+            echo "Edit exercises/$(name_of "$file").blood, then run ./bloodlings again."
+        fi
+        echo "If you are stuck, run ./bloodlings hint."
+        return 1
+    done
+    progress_bar "$done" "$total"
+    echo "All exercises pass. Well done!"
+    return 0
+}
+
+current_exercise() {
+    local file
+    for file in "${files[@]}"; do
+        if ! check "$file"; then
+            echo "$file"
+            return 0
+        fi
+    done
+    return 1
+}
+
+hint() {
+    local file
+    if [ $# -gt 0 ]; then
+        file=$(find_exercise "$1") || return 2
+    else
+        file=$(current_exercise) || { echo "All exercises pass. There is no hint to show."; return 0; }
+    fi
+    local name
+    name=$(name_of "$file")
+    echo "Hint for $name:"
+    echo
+    cat "$root/hints/$name.txt"
+}
+
+run_one() {
+    local file
+    file=$(find_exercise "$1") || return 2
+    if check "$file"; then
+        echo "✓ $(name_of "$file") passes."
+        return 0
+    fi
+    echo "✗ $(name_of "$file") does not pass yet."
+    echo
+    printf '%s\n' "$output"
+    return 1
+}
+
+list() {
+    local file
+    for file in "${files[@]}"; do
+        if check "$file"; then echo "✓ $(name_of "$file")"; else echo "✗ $(name_of "$file")"; fi
+    done
+}
+
+# fingerprint: changes when any exercise file changes.
+fingerprint() {
+    cat "$root"/exercises/*.blood | cksum
+}
+
+watch() {
+    local before
+    watching=1
+    while true; do
+        printf '\033[2J\033[H'
+        before=$(fingerprint)
+        if next; then
+            return 0
+        fi
+        echo "Watching for changes. Press Ctrl-C to stop."
+        while [ "$(fingerprint)" = "$before" ]; do
+            sleep 1
+        done
+    done
+}
+
+if ! command -v blood >/dev/null 2>&1; then
+    echo "bloodlings: the 'blood' command is not on your PATH." >&2
+    echo "Install Blood first. The README tells you how." >&2
+    exit 2
+fi
+
+case "${1:-}" in
+    "") next ;;
+    watch) watch ;;
+    hint) shift; hint "$@" ;;
+    run)
+        if [ $# -lt 2 ]; then usage >&2; exit 2; fi
+        run_one "$2"
+        ;;
+    list) list ;;
+    help | -h | --help) usage ;;
+    *) usage >&2; exit 2 ;;
+esac

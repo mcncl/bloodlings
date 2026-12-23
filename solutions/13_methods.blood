@@ -1,0 +1,29 @@
+// Exercise 13: Methods
+//
+// You do not need an `impl` block for a method.
+// A method is a function with the name `Type.name`, and its first parameter has that type:
+//
+//     fn Point.flip(p: Point) -> Point { Point { x: p.y, y: p.x } }
+//
+// Then you can call it with a dot: `p.flip()`. `Point.flip(p)` also works.
+// A function such as `Point.origin()` does not take a `Point` first. It is a constructor.
+//
+// This file does not compile. Make `area` a method of `Rect`.
+
+namespace methods
+
+struct Rect { w: u64, h: u64 }
+
+fn Rect.square(side: u64) -> Rect {
+    Rect { w: side, h: side }
+}
+
+fn Rect.area(r: Rect) -> u64 {
+    r.w * r.h
+}
+
+test "area multiplies width by height" {
+    let r = Rect { w: 3, h: 4 }
+    assert r.area() == 12
+    assert Rect.square(5).area() == 25
+}

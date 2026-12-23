@@ -1,0 +1,18 @@
+// Exercise 07: String interpolation
+//
+// A `str` literal can include values. In "$name", Blood puts the value of `name` into the text.
+// For more than a plain name, use braces: "${n + 1}" or "${user.name}".
+// Without braces, "$user.name" is the value of `user`, then the text ".name".
+// The type of the value must have `Show`. Numbers and `str` have it.
+//
+// The test fails. Fix the text in `progress`.
+
+namespace interpolation
+
+fn progress(done: u64, total: u64) -> str {
+    "$done of $total done, ${total - done} to go"
+}
+
+test "progress shows what is left" {
+    assert progress(3, 5) == "3 of 5 done, 2 to go"
+}

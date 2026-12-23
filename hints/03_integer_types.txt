@@ -1,0 +1,3 @@
+Neither `eggs` nor `boxes` has a type, so `12`, `2` and `24` have no type.
+Annotate one variable, for example `let eggs: u64 = 12`.
+Then Blood gives the same type to the other numbers in the calculation.

@@ -1,0 +1,31 @@
+// Exercise 11: Vectors
+//
+// `Vec<T>` is a list of `T` values that can grow. `[]` is an empty vector and `[1, 2]` has two items.
+// `v.push(x)` adds an item at the end. `v.len()` gives the number of items.
+// `v[i]` reads the item at index i. The first item has the index 0.
+// An index that is not less than `v.len()` stops the program with the trap `bounds_check`.
+//
+// The test stops with a trap. Fix `last`.
+
+namespace vectors
+
+fn evens_up_to(n: u64) -> Vec<u64> {
+    let out: Vec<u64> = []
+    for i in 0..=n {
+        if i % 2 == 0 {
+            out.push(i)
+        }
+    }
+    out
+}
+
+fn last(v: Vec<u64>) -> u64 {
+    v[v.len()]
+}
+
+test "the even numbers up to 6" {
+    let v = evens_up_to(6)
+    assert v.len() == 4
+    assert v[0] == 0
+    assert last(v) == 6
+}

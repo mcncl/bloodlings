@@ -1,0 +1,2 @@
+Look at how the file declares `Rect.square`.
+Rename `area` to `Rect.area`. Keep its parameter `r: Rect`.

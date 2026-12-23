@@ -1,0 +1,270 @@
+# Bloodlings
+
+Bloodlings teaches you to read and write [Blood](https://github.com/anomalyco/blood) by fixing small broken programs.
+It follows the model of [Ziglings](https://codeberg.org/ziglings/exercises) and [Rustlings](https://github.com/rust-lang/rustlings).
+
+Each exercise teaches one idea. Comments at the top of the file explain the idea and tell you what to fix.
+An exercise does not compile, or its `test` block fails. You fix the code until `blood test` passes.
+
+> [!WARNING]
+> Blood is pre-alpha and changes a lot. This course pins Blood 0.0.19.
+> Syntax that you learn here can change in a later Blood version.
+
+## Before you start
+
+You need:
+
+- macOS 15 or later on Apple silicon, or Linux on x86-64 or arm64.
+- Clang 16 or later. On macOS, the Xcode Command Line Tools supply it.
+- Git.
+
+Blood does not support Windows well yet. See the [Blood README](https://github.com/anomalyco/blood#get-started) for the full list of platforms.
+
+## Install Blood
+
+Do these steps one time. The commands work in Zsh and in Bash.
+
+1. Download the installer:
+
+   ```zsh
+   curl -fsSLO https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh
+   ```
+
+2. Run the installer:
+
+   ```zsh
+   sh install.sh
+   ```
+
+3. Add Blood to your `PATH` in this terminal:
+
+   ```zsh
+   export PATH="$HOME/.blood/bin:$PATH"
+   ```
+
+4. Add the same line to `~/.zshrc` (or `~/.bashrc`) so that new terminals find Blood.
+
+5. Check the installation:
+
+   ```zsh
+   blood --version
+   ```
+
+   The command prints a version, for example `blood 0.0.19`.
+
+You do not need to install the pinned version yourself.
+`package.blood` pins the compiler, and `blood` downloads that version when it first runs here.
+
+## Start the course
+
+1. Get the course:
+
+   ```zsh
+   git clone https://github.com/mcncl/bloodlings
+   ```
+
+2. Go into the folder:
+
+   ```zsh
+   cd bloodlings
+   ```
+
+3. Start the runner:
+
+   ```zsh
+   ./bloodlings watch
+   ```
+
+   The runner checks the exercises in order and stops at the first one that fails.
+   It shows the compiler output and your progress.
+
+4. Open the exercise that the runner names, for example `exercises/01_hello.blood`.
+
+5. Read the comments at the top of the file.
+
+6. Fix the code and save the file.
+
+   The runner checks the exercises again each time you save.
+   When an exercise passes, the runner goes to the next one.
+
+## Runner commands
+
+| Command | What it does |
+| --- | --- |
+| `./bloodlings` | Check the exercises in order. Stop at the first one that fails. |
+| `./bloodlings watch` | Do the same, then check again each time you save an exercise. Press Ctrl-C to stop. |
+| `./bloodlings hint` | Show the hint for the current exercise. |
+| `./bloodlings hint 07` | Show the hint for exercise 07. |
+| `./bloodlings run 07` | Check exercise 07 only. |
+| `./bloodlings list` | Show which exercises pass. |
+
+If you do not have Clang, run the tests on Blood's interpreter:
+
+```zsh
+BLOODLINGS_ENGINE=vm ./bloodlings watch
+```
+
+To start an exercise again, restore it from Git:
+
+```zsh
+git restore exercises/07_interpolation.blood
+```
+
+## Where to look when you are stuck
+
+1. Read the compiler output. Blood errors often name the fix.
+2. Run `./bloodlings hint`.
+3. Run `blood guide language`, or another topic from `blood guide list`. The guide works offline.
+4. Compare your code with the file in `solutions/`. Try the hint first.
+
+## Curriculum
+
+The ✅ exercises are ready. The other exercises are planned, and their names can change.
+
+### 1. Basics
+
+| # | Exercise | You learn |
+| --- | --- | --- |
+| 01 | ✅ `hello` | `namespace`, `fn`, `test` and `assert` |
+| 02 | ✅ `variables` | `let` is mutable; Blood has no `let mut` |
+| 03 | ✅ `integer_types` | Integer types and `untyped_literal` |
+| 04 | ✅ `conversions` | `.to_u64()` instead of `as` |
+| 05 | ✅ `overflow` | Checked arithmetic and the `integer_overflow` trap |
+| 06 | ✅ `if_expressions` | `if` gives a value and needs `else` |
+| 07 | ✅ `interpolation` | `"$name"` and `"${expr}"` |
+| 08 | ✅ `building_strings` | No `+` on `str`; `push` on your own copy |
+| 09 | ✅ `for_loops` | `for`, `0..n` and `1..=n` |
+| 10 | ✅ `loop_state` | `loop (..)`, `continue(..)` and `break value` |
+| 11 | ✅ `vectors` | `Vec`, `push`, `len()` and the `bounds_check` trap |
+
+### 2. Structs, enums and match
+
+| # | Exercise | You learn |
+| --- | --- | --- |
+| 12 | ✅ `structs` | Fields and default values |
+| 13 | ✅ `methods` | `fn Type.name(..)` methods and constructors |
+| 14 | ✅ `enums_and_match` | Variants with data and exhaustive `match` |
+| 15 | ✅ `options` | `.Some`, `.None`, `if x is` and `??` |
+| 16 | `let_else` | `let .Some(v) = x else { .. }` |
+| 17 | `match_guards` | `x if cond =>` arms and `\|` patterns |
+| 18 | `tuples` | `(A, B)`, `.0` and `.1` |
+| 19 | `closures` | Inline closures such as `xs.filter { x => .. }` |
+
+### 3. Errors
+
+| # | Exercise | You learn |
+| --- | --- | --- |
+| 20 | `fails` | `fails { E }` in a signature and `fail .Variant` |
+| 21 | `question_mark` | `?` passes a failure to the caller |
+| 22 | `fallback` | `??` gives a value when a call fails |
+| 23 | `try_catch` | `try { .. } catch { E { .. } => .. }` |
+| 24 | `results` | `try f()` gives a `Result<T, E>` |
+| 25 | `defer` | `defer` runs cleanup on every exit |
+| 26 | `errdefer` | `errdefer` runs cleanup only on failure |
+
+### 4. Ownership
+
+| # | Exercise | You learn |
+| --- | --- | --- |
+| 27 | `borrows` | Parameters are read-only borrows |
+| 28 | `mut_arguments` | `mut x: T` and `f(mut x)` at the call site |
+| 29 | `move_arguments` | `move x: T` and `f(move x)` |
+| 30 | `use_after_move` | A moved value is gone until you assign it again |
+| 31 | `clone` | `.clone()` makes a copy that you own |
+| 32 | `views` | A live view blocks writes to its source |
+| 33 | `copy_types` | `@derive(Copy)` for small values |
+| 34 | `linear_types` | A `linear` value must be used exactly once |
+
+### 5. Effects and services
+
+| # | Exercise | You learn |
+| --- | --- | --- |
+| 35 | `needs` | `needs { S }` names the services a function uses |
+| 36 | `provide` | `provide { L } { .. }` supplies a layer, for example `std.sys.Clock.Fixed` |
+| 37 | `mem_fs` | Test file code with `std.sys.MemFs` |
+| 38 | `own_service` | Declare a `service` and a `layer` |
+| 39 | `layer_stacks` | Wrapping layers and their order |
+| 40 | `capture_output` | `std.sys.Stdio.Capture` in tests |
+
+### 6. Testing
+
+| # | Exercise | You learn |
+| --- | --- | --- |
+| 41 | `assert_helpers` | `std.test.assert_eq` and `dbg(..)` |
+| 42 | `seeded_tests` | `(seed: u64, mut t: std.Tape)` and shrinking |
+| 43 | `property_tests` | `verify.property` from `pkg/verify` |
+| 44 | `contracts` | `requires` and `ensures` |
+| 45 | `refined_types` | `type Percent = u64 where self <= 100` |
+| 46 | `model_checking` | A `verify` model that checks every reachable state |
+
+### 7. Concurrency
+
+| # | Exercise | You learn |
+| --- | --- | --- |
+| 47 | `scoped_tasks` | `scope`, `fork` and `Task.join` |
+| 48 | `all` | `all { .. }` runs tasks and waits for every result |
+| 49 | `race` | `race { .. }` keeps the first result and cancels the rest |
+| 50 | `timeouts` | `with_timeout(..)` and `std.tasks.Timeout` |
+| 51 | `channels` | `std.sync.Channel` |
+| 52 | `mutex_and_atomics` | `std.sync.Mutex` and `std.sync.Atomic` |
+| 53 | `parallel_map` | `par_map` with `std.tasks.PoolTasks` |
+
+### 8. @derive
+
+| # | Exercise | You learn |
+| --- | --- | --- |
+| 54 | `derive_eq_show` | `@derive(Eq, Show)` for `==` and `"$x"` |
+| 55 | `derive_json` | `@derive(std.Json)`, `std.json.encode` and `decode` |
+| 56 | `derive_cli` | Command-line parsing from a struct |
+
+### 9. Bytes
+
+| # | Exercise | You learn |
+| --- | --- | --- |
+| 57 | `bytes_buffer` | `std.bytes.Bytes` and its `push_*` methods |
+| 58 | `byte_slices` | `[u8]` views and `d[a..b]` |
+| 59 | `utf8` | `to_str()` and the `std.Malformed` failure |
+| 60 | `reader` | `std.bytes.Reader` for binary input |
+
+## How the repository works
+
+| Path | Contents |
+| --- | --- |
+| `exercises/` | The broken exercises. The number at the start of a name sets the order. |
+| `solutions/` | One working version of each exercise. |
+| `hints/` | One hint for each exercise. |
+| `bloodlings` | The runner. |
+| `scripts/check-exercises.sh` | The check that CI runs. |
+| `package.blood` | The package manifest. It pins the Blood version. |
+
+The runner copies one exercise at a time into `.bloodlings/current/`, then runs `blood test`.
+The package loads only that folder, because a syntax error in any loaded file stops the whole package.
+Do not run `blood test` in the repository root yourself. It tests only the last exercise that the runner copied.
+
+## Add an exercise
+
+1. Write the broken exercise in `exercises/NN_name.blood`. Give it a new `namespace`.
+2. Put a short explanation and the task in comments at the top of the file.
+3. Write the working version in `solutions/NN_name.blood`. Change only the lines that the learner must fix.
+4. Write the hint in `hints/NN_name.txt`.
+5. Mark the exercise as ready in the curriculum above.
+6. Run the check:
+
+   ```zsh
+   scripts/check-exercises.sh
+   ```
+
+   The check prints `All exercises fail as shipped and pass with their solutions.`
+
+Use `blood guide` and the [guide cards](https://github.com/anomalyco/blood/tree/HEAD/docs/guide) as the source of truth for syntax.
+Do not assume that Rust syntax works. Test every exercise with the real compiler.
+Write comments, hints and documentation in [ASD-STE100](https://www.asd-ste100.org/) Simplified Technical English, with UK spelling.
+
+## Change the Blood version
+
+1. Change `toolchain` in `package.blood`.
+2. Run `scripts/check-exercises.sh`.
+3. Fix each exercise or solution that the check reports.
+
+CI runs the same check on each push and pull request.
+Each week, CI also runs the check on the latest Blood release, so that a new release that breaks an exercise shows quickly.

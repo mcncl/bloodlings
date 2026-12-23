@@ -1,0 +1,29 @@
+// Exercise 12: Structs
+//
+// A `struct` groups named fields: `struct Point { x: i64, y: i64 }`.
+// To make a value, give every field: `Point { x: 1, y: 2 }`. To read a field, write `p.x`.
+// A field can have a default value, as in `size: u64 = 10`.
+// When you make a value, you can leave out a field that has a default.
+//
+// This file does not compile. Most lines in an order have one item.
+// Give `qty` a default value. Do not change the test.
+
+namespace structs
+
+struct Line { sku: str, qty: u64, price: u64 }
+
+fn total(lines: Vec<Line>) -> u64 {
+    let sum: u64 = 0
+    for l in lines {
+        sum += l.qty * l.price
+    }
+    sum
+}
+
+test "an order of one tea and two milks costs 10" {
+    let lines: Vec<Line> = [
+        Line { sku: "tea", price: 4 },
+        Line { sku: "milk", qty: 2, price: 3 },
+    ]
+    assert total(lines) == 10
+}

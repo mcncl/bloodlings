@@ -1,0 +1,3 @@
+A vector with 4 items has the indexes 0, 1, 2 and 3.
+`v.len()` is 4, so `v[v.len()]` is past the end.
+The last item has the index `v.len() - 1`.

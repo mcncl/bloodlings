@@ -1,0 +1,2 @@
+`as` is not Blood syntax. The error message names the method to use.
+Replace `channels as u64` with a call to `.to_u64()` on `channels`.

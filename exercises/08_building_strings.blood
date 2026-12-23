@@ -1,0 +1,22 @@
+// Exercise 08: Building strings
+//
+// Blood has no `+` operator for `str`.
+// To join text in one expression, use interpolation: "${a}${b}".
+// To add text to the end of a `str` variable, call `s.push(text)`.
+// A parameter such as `dir` is borrowed, so you cannot change it.
+// `dir.clone()` makes your own copy, which you can change.
+//
+// This file does not compile. Use `push` to fix it.
+
+namespace building_strings
+
+fn path(dir: str, file: str) -> str {
+    let out = dir.clone()
+    out = out + "/"
+    out = out + file
+    out
+}
+
+test "path joins a folder and a file" {
+    assert path("docs", "guide.md") == "docs/guide.md"
+}

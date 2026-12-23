@@ -1,0 +1,3 @@
+When n is 0, neither condition is true, so the `if` gives `()`.
+The function must return a `str` on every path.
+Add an `else` branch that gives "zero".

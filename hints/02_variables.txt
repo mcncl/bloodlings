@@ -1,0 +1,2 @@
+Read the error. It names the word that Blood removed.
+Remove `mut` from the `let` line. A Blood local is mutable already.

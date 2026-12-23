@@ -1,0 +1,3 @@
+`$total - $done` puts the two values into the text with " - " between them.
+Blood does not do the subtraction.
+Put the expression in braces: `${total - done}`.

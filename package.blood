@@ -1,0 +1,7 @@
+// The `bloodlings` runner copies one exercise at a time into `src`.
+// A syntax error in any loaded file stops the whole package, so only one exercise loads.
+Package {
+    name: "bloodlings"
+    src: ".bloodlings/current"
+    toolchain: "0.0.19"
+}

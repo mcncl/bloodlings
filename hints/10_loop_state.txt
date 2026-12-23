@@ -1,0 +1,3 @@
+The loop holds two values, `rest` and `count`.
+`continue(..)` must give a new value to both of them, in that order.
+Each pass removes one digit, so add 1 to `count`.

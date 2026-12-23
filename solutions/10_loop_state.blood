@@ -1,0 +1,28 @@
+// Exercise 10: Loops that carry state
+//
+// A `loop` can hold values from one pass to the next:
+//
+//     loop (i: u64 = 0, total: u64 = 0) { ... }
+//
+// `continue(a, b)` starts the next pass. It gives a new value to each loop value, in order.
+// `break value` stops the loop. The value of the loop is then `value`.
+// Each path through the body must end with `continue(..)` or `break`.
+//
+// This file does not compile. Fix it so that the test passes.
+
+namespace loop_state
+
+// Count the decimal digits of n.
+fn digit_count(n: u64) -> u64 {
+    loop (rest: u64 = n, count: u64 = 1) {
+        if rest < 10 {
+            break count
+        }
+        continue(rest / 10, count + 1)
+    }
+}
+
+test "digit_count counts decimal digits" {
+    assert digit_count(7) == 1
+    assert digit_count(12345) == 5
+}

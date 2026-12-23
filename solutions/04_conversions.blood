@@ -1,0 +1,19 @@
+// Exercise 04: Converting numbers
+//
+// Blood does not change the type of a number for you.
+// A `u8` value does not go into a `u64` slot, although every `u8` value fits in a `u64`.
+// Blood has no `as` cast. To convert, call a method such as `x.to_u64()` or `x.to_i64()`.
+//
+// This file does not compile. Fix it so that the test passes.
+
+namespace conversions
+
+// `channels` is the number of colour channels in a pixel, for example 3 for RGB.
+// The number is small, so its type is `u8`.
+fn image_bytes(width: u64, height: u64, channels: u8) -> u64 {
+    width * height * channels.to_u64()
+}
+
+test "an RGB image of 4 by 2 pixels uses 24 bytes" {
+    assert image_bytes(4, 2, 3) == 24
+}

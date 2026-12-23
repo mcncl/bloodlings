@@ -1,0 +1,3 @@
+Write `.Some(x)` and `.None`, with the dot.
+`[1, 3]` has no even number, so `first_even` gives `.None`.
+Then `?? 0` gives the fallback, 0. Expect that value in the last `assert`.

@@ -1,0 +1,20 @@
+// Exercise 01: Hello
+//
+// A Blood file starts with `namespace`. The items below it belong to that namespace.
+// `fn` declares a function. The type after `->` is the return type.
+// The last expression in a function body is the return value. You do not write `return`.
+//
+// A `test` block holds checks. `assert` fails the test when its condition is false.
+// When an `assert` with `==` fails, the runner shows the two values.
+//
+// Make the test pass. Change the function, not the test.
+
+namespace hello
+
+fn greet() -> str {
+    "hello, blood"
+}
+
+test "greet says hello to Blood" {
+    assert greet() == "hello, blood"
+}

@@ -1,0 +1,17 @@
+// Exercise 02: Variables
+//
+// `let` declares a local variable.
+// In Blood, every local variable is mutable. You can assign a new value to it.
+// Rust uses `let mut` for this. Blood removed `mut` from `let`.
+// The word `mut` still exists. A later exercise uses it on parameters.
+//
+// This file does not compile. Fix it so that the test passes.
+
+namespace variables
+
+test "count up to two" {
+    let count: u64 = 0
+    count += 1
+    count = count + 1
+    assert count == 2
+}

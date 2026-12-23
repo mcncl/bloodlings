@@ -1,0 +1,16 @@
+// Exercise 03: Integer types
+//
+// Blood has unsigned integers `u8`, `u16`, `u32`, `u64` and signed integers `i8`, `i16`, `i32`, `i64`.
+// A number such as `12` has no type of its own. It gets its type from the place where you use it.
+// In `let n: u64 = 12`, the annotation makes `12` a `u64`. A `u64` parameter does the same.
+// When nothing gives a number a type, the compiler refuses it with `untyped_literal`.
+//
+// This file does not compile. Fix it so that the test passes.
+
+namespace integer_types
+
+test "two boxes of a dozen eggs" {
+    let eggs: u64 = 12
+    let boxes = 2
+    assert eggs * boxes == 24
+}

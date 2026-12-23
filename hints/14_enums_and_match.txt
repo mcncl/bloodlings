@@ -1,0 +1,2 @@
+The error names the variant that the `match` does not cover.
+Add an arm for `.Rect { w, h }`. The pattern binds the two fields to `w` and `h`.
