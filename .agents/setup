@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prepares an Amp orb for Bloodlings: Clang 16 or later with lld, and the Blood version that package.blood pins.
+# Prepares an Amp orb for Bloodlings: Clang 19 or later with lld, and the Blood version that package.blood pins.
 # lld gives ld.lld for the exercises and wasm-ld for the site's lesson editor.
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
@@ -10,12 +10,12 @@ step() { echo "==> $1 ($(date +%T))"; }
 clang_major() { "${1:-clang}" --version 2>/dev/null | sed -n 's/.*clang version \([0-9]*\).*/\1/p' | head -1; }
 
 step "Clang"
-if [ "$(clang_major)" -ge 16 ] 2>/dev/null && command -v ld.lld >/dev/null && command -v wasm-ld >/dev/null; then
+if [ "$(clang_major)" -ge 19 ] 2>/dev/null && command -v ld.lld >/dev/null && command -v wasm-ld >/dev/null; then
     echo "clang $(clang_major) is installed"
 else
     sudo -E apt-get update -q
     candidate=$(apt-cache policy clang | sed -n 's/.*Candidate: [0-9]*:\{0,1\}\([0-9]*\).*/\1/p')
-    if [ "${candidate:-0}" -ge 16 ]; then
+    if [ "${candidate:-0}" -ge 19 ]; then
         sudo -E apt-get install -y -q clang lld
     else
         # The default clang is too old. Install the newest versioned package, and link it as clang.

@@ -291,7 +291,7 @@ The site at [bloodlings.dev](https://bloodlings.dev) comes from this repository.
 A Blood program in `site/` turns the README, the exercises and the hints into HTML.
 The lesson editor is `site/web.blood`, compiled to WebAssembly. It highlights the learner's code and shows the learner's changes.
 
-You need `wasm-ld` to link the editor. On Debian and Ubuntu, the `lld` package supplies it.
+The editor build needs Clang 19 or later and `wasm-ld`. On Debian and Ubuntu, install the `clang-19` and `lld-19` packages, and put `/usr/lib/llvm-19/bin` first on your `PATH`.
 
 ```zsh
 cd site

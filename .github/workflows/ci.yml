@@ -21,8 +21,12 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # The site's WebAssembly build needs Clang 19 or later. Ubuntu 24.04 defaults to Clang 18.
+      # The LLVM 19 folder also holds ld.lld and wasm-ld.
       - name: Install Clang
-        run: sudo apt-get update && sudo apt-get install -y clang lld
+        run: |
+          sudo apt-get update && sudo apt-get install -y clang-19 lld-19
+          echo /usr/lib/llvm-19/bin >> "$GITHUB_PATH"
 
       - name: Install Blood
         run: |
