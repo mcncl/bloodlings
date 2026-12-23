@@ -1,0 +1,28 @@
+// Exercise 21: The ? operator
+//
+// You cannot ignore a call that can fail. The compiler refuses it with `unhandled_failure`.
+// One way to handle the failure is to pass it to your caller with `?`:
+//
+//     let n = std.num.parse_u64(text)?
+//
+// If the call fails, `?` stops your function with the same error. Otherwise it gives the value.
+// Your function must then list the error types in its own `fails` clause.
+// `std.num.parse_u64` fails with `std.Malformed` for text that is not a number,
+// and with `std.Overflow` for a number that does not fit in a `u64`.
+//
+// This file does not compile. Fix `total`.
+
+namespace question_mark
+
+fn total(a: str, b: str) -> u64 fails { std.Malformed, std.Overflow } {
+    let x = std.num.parse_u64(a)?
+    let y = std.num.parse_u64(b)?
+    x + y
+}
+
+test "total adds two numbers in text" {
+    assert total("2", "40")? == 42
+    // `total` has two error types, so `try` gives an `Option`: `.None` if the call fails.
+    let bad: Option<u64> = try total("2", "forty")
+    assert bad.is_none()
+}

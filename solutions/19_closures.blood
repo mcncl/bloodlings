@@ -1,0 +1,25 @@
+// Exercise 19: Closures
+//
+// A closure is a small function without a name: `{ x => x > 2 }`.
+// For two parameters, write `{ acc, x => acc + x }`.
+// A closure can read local variables from the code around it.
+// Methods such as `xs.filter`, `xs.map` and `xs.fold(start)` take a closure after the call:
+//
+//     let big = xs.filter { x => x > 2 }
+//
+// Blood closures are second-class. You cannot keep a closure in a variable or a field.
+// Write the closure directly in the call that uses it.
+//
+// This file does not compile. Fix `count_long`.
+
+namespace closures
+
+fn count_long(words: Vec<str>, min: u64) -> u64 {
+    words.filter { w => w.len() >= min }.len()
+}
+
+test "count_long counts the long words" {
+    let words: Vec<str> = ["a", "blood", "is", "thicker"]
+    assert count_long(words, 5) == 2
+    assert count_long(words, 1) == 4
+}

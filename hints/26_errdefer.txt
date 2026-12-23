@@ -1,0 +1,3 @@
+`defer` runs on success too, so it removes a good reservation.
+The undo step must run only on failure.
+Change `defer` to `errdefer`.

@@ -1,0 +1,3 @@
+Blood refuses the closure in the variable `is_long`.
+Remove the `let`, and write the closure directly after `words.filter`.
+For example: `words.filter { w => w.len() >= min }.len()`.

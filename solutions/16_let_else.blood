@@ -1,0 +1,25 @@
+// Exercise 16: let else
+//
+// A `let` can unpack a pattern: `let .Some(w) = x`.
+// The pattern `.Some(w)` does not fit when `x` is `.None`. Thus the compiler asks what to do then.
+// Write the answer in an `else` block: `let .Some(w) = x else { return 0 }`.
+// The `else` block must leave the current code. End it with `return`, `fail`, `break` or `continue`.
+// After the `let`, `w` holds the value, and the rest of the function does not need to check again.
+//
+// `v.get_cloned(i)` gives `.Some(item)`, or `.None` when `v` has no item at index i.
+//
+// This file does not compile. Fix `first_len` so that an empty list gives 0.
+
+namespace let_else
+
+fn first_len(words: Vec<str>) -> u64 {
+    let .Some(word) = words.get_cloned(0) else { return 0 }
+    word.len()
+}
+
+test "first_len measures the first word" {
+    let words: Vec<str> = ["blood", "sweat"]
+    assert first_len(words) == 5
+    let empty: Vec<str> = []
+    assert first_len(empty) == 0
+}

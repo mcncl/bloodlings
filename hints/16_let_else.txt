@@ -1,0 +1,3 @@
+The error says that the pattern can miss. That happens when the list is empty.
+Add an `else` block after the `let`. It must leave the function.
+For an empty list, return 0: `else { return 0 }`.

@@ -1,0 +1,29 @@
+// Exercise 17: Match guards
+//
+// An arm can have a guard: `.Temp(t) if t > 30 => "hot"`.
+// The arm applies only when the pattern fits and the guard is true.
+// `_` is a pattern that fits every value, and it does not bind a name.
+// `match` tries the arms from top to bottom and uses the first arm that applies.
+// An arm that can never apply is an error: `unreachable_match_arm`.
+//
+// This file does not compile. Put the arms in an order that works.
+
+namespace match_guards
+
+enum Reading { Temp(i64), Off }
+
+fn describe(r: Reading) -> str {
+    match r {
+        .Temp(_) => "mild",
+        .Temp(t) if t > 30 => "hot",
+        .Temp(t) if t < 10 => "cold",
+        .Off => "off",
+    }
+}
+
+test "describe names the temperature" {
+    assert describe(.Temp(35)) == "hot"
+    assert describe(.Temp(4)) == "cold"
+    assert describe(.Temp(20)) == "mild"
+    assert describe(.Off) == "off"
+}

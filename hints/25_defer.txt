@@ -1,0 +1,3 @@
+When `size` is more than 10, `run_job` fails before it adds "close".
+Move "close" into a `defer` just after `log.push("open")`.
+Write `defer log.push("close")`, and remove the old `log.push("close")` line.

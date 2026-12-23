@@ -1,0 +1,3 @@
+`.Temp(_)` fits every temperature, so the two arms after it can never apply.
+Move the arms with guards above `.Temp(_)`.
+Keep `.Temp(_) => "mild"` as the last `.Temp` arm.

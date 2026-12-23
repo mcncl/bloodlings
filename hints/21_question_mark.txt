@@ -1,0 +1,2 @@
+The first call to `std.num.parse_u64` does not handle its failures.
+The second call already uses `?`. Do the same on the first call.

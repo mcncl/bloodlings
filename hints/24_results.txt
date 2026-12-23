@@ -1,0 +1,3 @@
+`digit(t)` can fail, and `parse_all` does not handle the failure.
+`out` holds results, so put `try` before the call: `try digit(t)`.
+Then each failure becomes an `.Err` value in the list.

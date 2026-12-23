@@ -1,0 +1,3 @@
+The error names the failure that the `catch` does not cover: `std.Overflow`.
+Add an arm for it below the `std.Malformed` arm.
+The test expects the text "too big".

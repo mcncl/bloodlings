@@ -1,0 +1,3 @@
+For an empty name, `check_name` returns "anonymous", so the call succeeds.
+The test expects the error `.Empty`.
+Replace the `return` line with `fail .Empty`.

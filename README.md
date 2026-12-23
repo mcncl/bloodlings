@@ -145,22 +145,22 @@ The ✅ exercises are ready. The other exercises are planned, and their names ca
 | 13 | ✅ `methods` | `fn Type.name(..)` methods and constructors |
 | 14 | ✅ `enums_and_match` | Variants with data and exhaustive `match` |
 | 15 | ✅ `options` | `.Some`, `.None`, `if x is` and `??` |
-| 16 | `let_else` | `let .Some(v) = x else { .. }` |
-| 17 | `match_guards` | `x if cond =>` arms and `\|` patterns |
-| 18 | `tuples` | `(A, B)`, `.0` and `.1` |
-| 19 | `closures` | Inline closures such as `xs.filter { x => .. }` |
+| 16 | ✅ `let_else` | `let .Some(v) = x else { .. }` |
+| 17 | ✅ `match_guards` | `x if cond =>` arms and arm order |
+| 18 | ✅ `tuples` | `(A, B)`, `.0` and `.1` |
+| 19 | ✅ `closures` | Inline closures such as `xs.filter { x => .. }` |
 
 ### 3. Errors
 
 | # | Exercise | You learn |
 | --- | --- | --- |
-| 20 | `fails` | `fails { E }` in a signature and `fail .Variant` |
-| 21 | `question_mark` | `?` passes a failure to the caller |
-| 22 | `fallback` | `??` gives a value when a call fails |
-| 23 | `try_catch` | `try { .. } catch { E { .. } => .. }` |
-| 24 | `results` | `try f()` gives a `Result<T, E>` |
-| 25 | `defer` | `defer` runs cleanup on every exit |
-| 26 | `errdefer` | `errdefer` runs cleanup only on failure |
+| 20 | ✅ `fails` | `fails { E }` in a signature and `fail .Variant` |
+| 21 | ✅ `question_mark` | `?` passes a failure to the caller |
+| 22 | ✅ `fallback` | `??` gives a value when a call fails |
+| 23 | ✅ `try_catch` | `try { .. } catch { E { .. } => .. }` |
+| 24 | ✅ `results` | `try f()` keeps a failure as a `Result<T, E>` |
+| 25 | ✅ `defer` | `defer` runs cleanup on every exit |
+| 26 | ✅ `errdefer` | `errdefer` runs cleanup only on failure |
 
 ### 4. Ownership
 

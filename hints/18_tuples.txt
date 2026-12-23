@@ -1,0 +1,2 @@
+The test unpacks the result as `(lo, hi)`, so the first part must be the lowest value.
+Look at the last line of `min_max`. Swap the two parts.

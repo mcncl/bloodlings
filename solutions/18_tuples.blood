@@ -1,0 +1,30 @@
+// Exercise 18: Tuples
+//
+// A tuple holds a fixed number of values, which can have different types: `(i64, str)`.
+// Write a tuple value in brackets: `(3, "three")`.
+// Read its parts with `.0`, `.1` and so on, from the left.
+// `let (a, b) = pair` unpacks a tuple into two variables.
+// A function can return a tuple when it has more than one result.
+//
+// The test fails. Fix `min_max`. Do not change the test.
+
+namespace tuples
+
+// Give the lowest and the highest value in `xs`, in that order. `xs` must not be empty.
+fn min_max(xs: Vec<i64>) -> (i64, i64) {
+    let lo = xs[0]
+    let hi = xs[0]
+    for x in xs {
+        lo = std.num.min(lo, x)
+        hi = std.num.max(hi, x)
+    }
+    (lo, hi)
+}
+
+test "min_max finds both ends" {
+    let xs: Vec<i64> = [3, -2, 7]
+    let (lo, hi) = min_max(xs)
+    assert lo == -2
+    assert hi == 7
+    assert min_max(xs).1 == 7
+}
