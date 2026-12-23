@@ -4,6 +4,9 @@
 namespace site
 
 const GITHUB: str = "https://github.com/mcncl/bloodlings"
+// Social previews need absolute URLs.
+const URL: str = "https://bloodlings.dev"
+const DESCRIPTION: str = "Learn the Blood programming language by fixing small broken programs."
 
 // One exercise, split into its parts.
 struct Lesson { name: str, number: str, title: str, about: str, code: str }
@@ -136,7 +139,8 @@ fn short_title(lesson: Lesson) -> str {
     lesson.title.replace("Exercise ${lesson.number}: ", "")
 }
 
-fn page(title: str, prefix: str, body: str) -> str {
+// `path` is the page's address below the site root, for social previews.
+fn page(title: str, path: str, prefix: str, body: str) -> str {
     """
 <!doctype html>
 <html lang="en-GB">
@@ -144,7 +148,17 @@ fn page(title: str, prefix: str, body: str) -> str {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${html_escape(title)}</title>
-<meta name="description" content="Learn the Blood programming language by fixing small broken programs.">
+<meta name="description" content="$DESCRIPTION">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bloodlings">
+<meta property="og:title" content="${html_escape(title)}">
+<meta property="og:description" content="$DESCRIPTION">
+<meta property="og:url" content="$URL/$path">
+<meta property="og:image" content="$URL/bloodlings.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="A deadpan red blood drop, spattered with blood, reading a book">
+<meta name="twitter:card" content="summary">
 <link rel="icon" href="${prefix}bloodlings.png">
 <link rel="stylesheet" href="${prefix}style.css">
 <script type="module" src="${prefix}progress.js"></script>${if prefix == "" { "\n<script type=\"module\" src=\"drip.js\"></script>" } else { "" }}
@@ -174,7 +188,7 @@ fn continue_link(lessons: Vec<Lesson>, prefix: str) -> str {
 }
 
 fn home_page(lessons: Vec<Lesson>, sample: str) -> str {
-    page("Bloodlings: learn Blood by fixing small programs", "", """
+    page("Bloodlings: learn Blood by fixing small programs", "", "", """
 <section class="hero">
 <img src="bloodlings.png" alt="A deadpan red blood drop, spattered with blood, reading a book" width="220" height="220">
 <h1>Bloodlings</h1>
@@ -201,7 +215,7 @@ Start with the first line. <code>needs { std.sys.Fs }</code> says that <code>hig
 }
 
 fn install_page(readme: str) -> str {
-    page("Install · Bloodlings", "../", """
+    page("Install · Bloodlings", "install/", "../", """
 <h1>Install Blood and the course</h1>
 <div class="prose">
 ${markdown(between(readme, "## Before you start", "## Curriculum"))}
@@ -232,7 +246,7 @@ ${markdown(row.learn)}</a></li>
 """)
         }
     }
-    page("Lessons · Bloodlings", "../", """
+    page("Lessons · Bloodlings", "lessons/", "../", """
 <h1>Lessons</h1>
 <p>The course has ${lessons.len()} exercises. Each exercise teaches one idea. The last section has projects: whole programs that you finish and then use.</p>
 <p class="progress">${continue_link(lessons, "")} <span class="count" hidden><progress max="${lessons.len()}" value="0" aria-label="Lessons done"></progress> <span></span></span></p>
@@ -250,7 +264,7 @@ fn lesson_page(lesson: Lesson, section: str, failure: str, hint: str, prev: str,
     if next != "" {
         nav.push("<a href=\"../$next/\">$next →</a>")
     }
-    page("${lesson.title} · Bloodlings", "../../", """
+    page("${lesson.title} · Bloodlings", "lessons/${lesson.name}/", "../../", """
 <p class="crumb">${html_escape(section)}</p>
 <h1>${html_escape(lesson.title)}</h1>
 <div class="prose">
@@ -326,7 +340,7 @@ fn build(root: str) -> Option<u64> needs { std.sys.Fs, std.sys.Process, std.sys.
     let readme = std.sys.Fs.read_text("$root/README.md")?
     std.sys.Fs.make_dir_all("$dist/install")?
     std.sys.write_text("$dist/install/index.html", install_page(readme))?
-    std.sys.write_text("$dist/404.html", page("Not found · Bloodlings", "/", "<h1>Not found</h1>\n<p><a href=\"/\">Go to the home page</a>.</p>\n"))?
+    std.sys.write_text("$dist/404.html", page("Not found · Bloodlings", "404.html", "/", "<h1>Not found</h1>\n<p><a href=\"/\">Go to the home page</a>.</p>\n"))?
 
     let rows = curriculum_rows(readme)
     let names = names_in("$root/exercises")?
