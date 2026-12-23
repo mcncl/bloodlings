@@ -1,0 +1,26 @@
+// Exercise 45: Refined types
+//
+// A refined type adds a rule to an existing type:
+//
+//     type Percent = u64 where self <= 100
+//
+// A `u64` is not a `Percent` until the compiler knows that the rule holds.
+// It knows after a check on the same path, such as `if n <= 100 { .. }`.
+// `Percent.check(n)` gives `.Some(p)` if the rule holds, and `.None` if not.
+// `Percent(n)` also checks the rule, but it traps when the rule is false.
+//
+// This file does not compile. Fix `parse_percent` so that it refuses numbers above 100.
+
+namespace refined_types
+
+type Percent = u64 where self <= 100
+
+fn parse_percent(n: u64) -> Option<Percent> {
+    Percent.check(n)
+}
+
+test "parse_percent accepts 0 to 100 only" {
+    assert parse_percent(40) is .Some(_)
+    assert parse_percent(100) is .Some(_)
+    assert parse_percent(140).is_none()
+}

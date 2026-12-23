@@ -1,0 +1,2 @@
+`distance(3, 7)` gives -4, which breaks `r >= 0`.
+Subtract the smaller number from the larger one: `if a > b { a - b } else { b - a }`.

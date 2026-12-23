@@ -1,0 +1,2 @@
+The test calls `stamp`, which needs a clock, but no layer gives one.
+Wrap the `assert` in `provide { std.sys.Clock.Fixed } { ... }`.

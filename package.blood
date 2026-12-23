@@ -4,4 +4,6 @@ Package {
     name: "bloodlings"
     src: ".bloodlings/current"
     toolchain: "0.0.19"
+    // Exercises 43 and 46 use the `verify` package.
+    test_deps: [Dep { name: "verify", source: .Blood }]
 }

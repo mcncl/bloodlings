@@ -1,0 +1,2 @@
+The task `b` is never joined, and a `Task` is linear.
+Add the result of `std.tasks.Task.join_ok(move b)` to the result of `a`.

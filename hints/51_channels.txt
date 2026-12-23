@@ -1,0 +1,2 @@
+`ch` is linear, and nothing uses it up.
+After the `scope` block, add `std.sync.Channel.release(move ch)`.

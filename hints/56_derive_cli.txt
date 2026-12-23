@@ -1,0 +1,2 @@
+The second call gives no `-d`, so the parser has no value for `depth`.
+Add `default: "1"` to the attribute on `depth`.

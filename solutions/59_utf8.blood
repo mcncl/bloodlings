@@ -1,0 +1,23 @@
+// Exercise 59: UTF-8
+//
+// A `str` always holds valid UTF-8. Bytes from a file or a network can be anything.
+// Two functions turn bytes into a `str`:
+//
+//   - `std.text.from_utf8_slice(d)?` fails with `std.Malformed` if the bytes are not UTF-8.
+//   - `std.text.from_utf8_lossy(d)` never fails. It puts U+FFFD, the character �, in place of bad bytes.
+//
+// Choose the first when bad input is an error. Choose the second for text that you only show.
+//
+// This file does not compile. `label` must show any bytes, and it must not fail.
+
+namespace utf8
+
+fn label(d: [u8]) -> str {
+    std.text.from_utf8_lossy(d)
+}
+
+test "label shows good and bad bytes" {
+    assert label(b"caf\xc3\xa9") == "café"
+    let bad: [u8; 3] = [104, 105, 255]
+    assert label(bad) == "hi\u{FFFD}"
+}

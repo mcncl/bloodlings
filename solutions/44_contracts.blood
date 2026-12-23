@@ -1,0 +1,25 @@
+// Exercise 44: Contracts
+//
+// A function can state rules about its input and its result:
+//
+//     fn take(stock: u64, n: u64) -> u64 requires n <= stock { stock - n }
+//     fn size(xs: Vec<u64>) -> u64 ensures { r => r == xs.len() } { xs.len() }
+//
+// `requires` is a rule for the caller. `ensures` is a rule for the function's own result.
+// If a rule is false at run time, the program stops with the trap
+// `requires_violation` or `ensures_violation`.
+//
+// The test stops with `ensures_violation`. Fix the body of `distance`. Keep the contract.
+
+namespace contracts
+
+// The distance between two points on a line. It is never negative.
+fn distance(a: i64, b: i64) -> i64 ensures { r => r >= 0 } {
+    if a > b { a - b } else { b - a }
+}
+
+test "distance is the same in both directions" {
+    assert distance(7, 3) == 4
+    assert distance(3, 7) == 4
+    assert distance(-2, -2) == 0
+}

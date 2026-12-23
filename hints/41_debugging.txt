@@ -1,0 +1,2 @@
+The `dbg` line shows that `37 / 5` gives 7. Integer division drops the remainder.
+Multiply by 9 first, then divide by 5: `c * 9 / 5 + 32`.

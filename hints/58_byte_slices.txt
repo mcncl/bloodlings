@@ -1,0 +1,2 @@
+`eq` is the index of the "=" itself, so `line[eq..]` starts with "=".
+Start one byte later: `line[eq + 1..]`.

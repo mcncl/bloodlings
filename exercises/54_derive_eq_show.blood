@@ -1,0 +1,23 @@
+// Exercise 54: @derive(Eq, Show)
+//
+// `@derive(...)` asks the compiler to write trait code for a type.
+//
+//   - `Eq` lets you compare two values with `==` and `!=`, field by field.
+//   - `Show` lets you put a value into a string, as in "${p}". It writes `Point { x: 1, y: 2 }`.
+//   - `Copy` makes a small type copy like a number, as in exercise 33.
+//
+// Without `Eq`, the compiler refuses `==` on your type with `trait_impl`.
+// `==` on numbers and `str` works already, because the standard library derives it.
+//
+// This file does not compile. Derive what the test needs.
+
+namespace derive_eq_show
+
+struct Point { x: i64, y: i64 }
+
+test "points compare and print" {
+    let a = Point { x: 1, y: 2 }
+    let b = Point { x: 1, y: 2 }
+    assert a == b
+    assert "${a}" == "Point { x: 1, y: 2 }"
+}

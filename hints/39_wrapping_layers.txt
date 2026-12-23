@@ -1,0 +1,2 @@
+`Greeter.Excited` calls `Greeter.greet`, so it uses the layer below it.
+Add `needs { Greeter }` after `layer Greeter.Excited: Greeter`.

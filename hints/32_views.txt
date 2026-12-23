@@ -1,0 +1,2 @@
+`first` is still a view into `v` when `v.push` changes `v`.
+Copy the item out: `let first = v[0].clone()`.

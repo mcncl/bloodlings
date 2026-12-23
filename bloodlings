@@ -18,7 +18,7 @@ usage: ./bloodlings [command]
   list           Show the status of every exercise.
   help           Show this help.
 
-Set BLOODLINGS_ENGINE=vm to run tests without Clang.
+Set BLOODLINGS_ENGINE=vm to run tests without Clang. Seven exercises need Clang.
 EOF
 }
 
@@ -179,6 +179,13 @@ watch() {
 if ! command -v blood >/dev/null 2>&1; then
     echo "bloodlings: the 'blood' command is not on your PATH." >&2
     echo "Install Blood first. The README tells you how." >&2
+    exit 2
+fi
+
+# Download the test dependencies in package.lock. This is fast when they are already present.
+if ! fetch_output=$(cd "$root" && blood pkg fetch 2>&1); then
+    printf '%s\n' "$fetch_output" >&2
+    echo "bloodlings: 'blood pkg fetch' failed. The first run needs an internet connection." >&2
     exit 2
 fi
 

@@ -1,0 +1,2 @@
+The first `push` moves `name`, so the second `push` has nothing to move.
+Give the first list a copy: `team.push(name.clone())`.

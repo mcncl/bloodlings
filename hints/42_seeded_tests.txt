@@ -1,0 +1,2 @@
+The reduced input is 1 row. `1 / 25` is 0 pages, so the row does not fit.
+Round up instead of down: `(rows + 24) / 25`.

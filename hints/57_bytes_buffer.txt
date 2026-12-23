@@ -1,0 +1,2 @@
+`push_u32_be` writes four raw bytes, not digits.
+Use `b.push_u64(id)`, which writes the number as decimal text.

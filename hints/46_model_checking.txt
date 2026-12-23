@@ -1,0 +1,2 @@
+Between phase 1 and phase 2, the other worker can also see the lock free.
+In phase 0, go straight to phase 2 and take the lock: `.Some((2u8, true))`.

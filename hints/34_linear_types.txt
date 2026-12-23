@@ -1,0 +1,2 @@
+The test never uses up `t`, so Blood refuses it.
+Add `assert t.redeem() == 12` at the end of the test.

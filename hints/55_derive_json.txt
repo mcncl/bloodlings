@@ -1,0 +1,2 @@
+The JSON key is "full_name", so decoding cannot find `name`.
+Add the attribute before the field: `@std.Json(rename: "full_name") name: str`.

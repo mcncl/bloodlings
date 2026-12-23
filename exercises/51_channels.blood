@@ -1,0 +1,36 @@
+// Exercise 51: Channels
+//
+// A channel carries values from one task to another, in order.
+//
+//   - `std.sync.Channel.new<T>(cap)` makes a channel that holds up to `cap` values.
+//   - `ch.send(x)` adds a value. It waits while the channel is full.
+//   - `ch.recv()` takes a value. It fails with `std.sync.ChannelClosed` when the channel is closed and empty.
+//   - `std.sync.Channel.close(ch)` tells the receivers that no more values come.
+//
+// A channel is linear. When you are done, give it to `std.sync.Channel.release(move ch)`.
+//
+// This file does not compile. Release the channel after the scope.
+
+namespace channels
+
+test "the producer sends 1, 2 and 3" {
+    provide { std.tasks.Tasks.Deterministic } {
+        let ch = std.sync.Channel.new<u64>(4)
+        let sum = scope {
+            let producer = fork {
+                for i in 1..=3 {
+                    ch.send(i)
+                }
+                std.sync.Channel.close(ch)
+            }
+            let total: u64 = 0
+            while true {
+                let .Ok(x) = try ch.recv() else { break }
+                total += x
+            }
+            std.tasks.Task.join_ok(move producer)
+            total
+        }
+        assert sum == 6
+    }
+}

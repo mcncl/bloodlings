@@ -1,0 +1,2 @@
+The encoder puts the sign in the lowest bit. The decoder drops that bit.
+Use the lowest bit to restore the sign: `(z >> 1).to_i64() ^ -((z & 1).to_i64())`.

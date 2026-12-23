@@ -1,0 +1,2 @@
+The bytes 0 and 5 mean 5 in big-endian, but 1280 in little-endian.
+Read the length with `r.u16_be()`.

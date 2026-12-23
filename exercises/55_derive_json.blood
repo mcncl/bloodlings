@@ -1,0 +1,25 @@
+// Exercise 55: @derive(std.Json)
+//
+// `@derive(std.Json)` writes the code to turn a type into JSON and back.
+//
+//   - `std.json.encode(value)` gives a JSON `str`.
+//   - `std.json.decode<T>(text)?` reads a `T`. It fails with `std.json.Bad` for bad input.
+//
+// By default, each JSON key is the name of a field.
+// When the JSON uses a different name, add an attribute to the field:
+//
+//     @std.Json(rename: "user_id") id: u64
+//
+// The test fails with `std.json.Bad`: the JSON says "full_name", but the field is `name`.
+// Keep the field name `name`.
+
+namespace derive_json
+
+@derive(std.Json)
+struct User { name: str, age: u64 }
+
+test "a user reads from and writes to JSON" {
+    let user = std.json.decode<User>(r#"{"full_name": "Grace", "age": 85}"#)?
+    assert user.name == "Grace"
+    assert std.json.encode(user) == r#"{"full_name":"Grace","age":85}"#
+}

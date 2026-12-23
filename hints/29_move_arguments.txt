@@ -1,0 +1,2 @@
+`wrap` puts `text` into the `Label` that it returns, so it must own `text`.
+Change the parameter to `move text: str`.

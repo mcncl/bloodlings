@@ -1,0 +1,22 @@
+// Exercise 58: Byte slices
+//
+// `[u8]` is a borrowed view of bytes. A `str`, a `Vec<u8>` and `Bytes` all give one when needed.
+// `d[a..b]` is a slice from index a up to b, without b. `d[a..]` runs to the end.
+// A slice of a `str` is a view too. `.clone()` makes an owned copy.
+// `std.bytes.find_byte(d, from, to, byte)` gives the index of the first `byte` in `d[from..to]`.
+// It gives `to` when the byte is not there.
+//
+// The test fails. Fix the slice in `value_of`.
+
+namespace byte_slices
+
+// The text after the first '=' in a line such as "name=blood".
+fn value_of(line: str) -> str {
+    let eq = std.bytes.find_byte(line, 0, line.len(), '=')
+    line[eq..].clone()
+}
+
+test "value_of gives the text after the equals sign" {
+    assert value_of("name=blood") == "blood"
+    assert value_of("a=b=c") == "b=c"
+}

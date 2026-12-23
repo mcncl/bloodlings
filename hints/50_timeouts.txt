@@ -1,0 +1,2 @@
+Put `with_timeout(std.time.millis(20)) { slow()? }` inside the `try` block.
+Then add a `catch` arm: `std.tasks.Timeout { .. } => "cached",`.

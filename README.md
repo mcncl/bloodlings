@@ -77,6 +77,7 @@ You do not need to install the pinned version yourself.
 
    The runner checks the exercises in order and stops at the first one that fails.
    It shows the compiler output and your progress.
+   The first run downloads one test package, so it needs an internet connection.
 
 4. Open the exercise that the runner names, for example `exercises/01_hello.blood`.
 
@@ -104,6 +105,8 @@ If you do not have Clang, run the tests on Blood's interpreter:
 BLOODLINGS_ENGINE=vm ./bloodlings watch
 ```
 
+The interpreter cannot run exercises 35, 37, 40, 43, 46, 53 and 56. These exercises need Clang.
+
 To start an exercise again, restore it from Git:
 
 ```zsh
@@ -119,59 +122,59 @@ git restore exercises/07_interpolation.blood
 
 ## Curriculum
 
-The ✅ exercises are ready. The other exercises are planned, and their names can change.
+The course has 60 exercises in nine sections.
 
 ### 1. Basics
 
 | # | Exercise | You learn |
 | --- | --- | --- |
-| 01 | ✅ `hello` | `namespace`, `fn`, `test` and `assert` |
-| 02 | ✅ `variables` | `let` is mutable; Blood has no `let mut` |
-| 03 | ✅ `integer_types` | Integer types and `untyped_literal` |
-| 04 | ✅ `conversions` | `.to_u64()` instead of `as` |
-| 05 | ✅ `overflow` | Checked arithmetic and the `integer_overflow` trap |
-| 06 | ✅ `if_expressions` | `if` gives a value and needs `else` |
-| 07 | ✅ `interpolation` | `"$name"` and `"${expr}"` |
-| 08 | ✅ `building_strings` | No `+` on `str`; `push` on your own copy |
-| 09 | ✅ `for_loops` | `for`, `0..n` and `1..=n` |
-| 10 | ✅ `loop_state` | `loop (..)`, `continue(..)` and `break value` |
-| 11 | ✅ `vectors` | `Vec`, `push`, `len()` and the `bounds_check` trap |
+| 01 | `hello` | `namespace`, `fn`, `test` and `assert` |
+| 02 | `variables` | `let` is mutable; Blood has no `let mut` |
+| 03 | `integer_types` | Integer types and `untyped_literal` |
+| 04 | `conversions` | `.to_u64()` instead of `as` |
+| 05 | `overflow` | Checked arithmetic and the `integer_overflow` trap |
+| 06 | `if_expressions` | `if` gives a value and needs `else` |
+| 07 | `interpolation` | `"$name"` and `"${expr}"` |
+| 08 | `building_strings` | No `+` on `str`; `push` on your own copy |
+| 09 | `for_loops` | `for`, `0..n` and `1..=n` |
+| 10 | `loop_state` | `loop (..)`, `continue(..)` and `break value` |
+| 11 | `vectors` | `Vec`, `push`, `len()` and the `bounds_check` trap |
 
 ### 2. Structs, enums and match
 
 | # | Exercise | You learn |
 | --- | --- | --- |
-| 12 | ✅ `structs` | Fields and default values |
-| 13 | ✅ `methods` | `fn Type.name(..)` methods and constructors |
-| 14 | ✅ `enums_and_match` | Variants with data and exhaustive `match` |
-| 15 | ✅ `options` | `.Some`, `.None`, `if x is` and `??` |
-| 16 | ✅ `let_else` | `let .Some(v) = x else { .. }` |
-| 17 | ✅ `match_guards` | `x if cond =>` arms and arm order |
-| 18 | ✅ `tuples` | `(A, B)`, `.0` and `.1` |
-| 19 | ✅ `closures` | Inline closures such as `xs.filter { x => .. }` |
+| 12 | `structs` | Fields and default values |
+| 13 | `methods` | `fn Type.name(..)` methods and constructors |
+| 14 | `enums_and_match` | Variants with data and exhaustive `match` |
+| 15 | `options` | `.Some`, `.None`, `if x is` and `??` |
+| 16 | `let_else` | `let .Some(v) = x else { .. }` |
+| 17 | `match_guards` | `x if cond =>` arms and arm order |
+| 18 | `tuples` | `(A, B)`, `.0` and `.1` |
+| 19 | `closures` | Inline closures such as `xs.filter { x => .. }` |
 
 ### 3. Errors
 
 | # | Exercise | You learn |
 | --- | --- | --- |
-| 20 | ✅ `fails` | `fails { E }` in a signature and `fail .Variant` |
-| 21 | ✅ `question_mark` | `?` passes a failure to the caller |
-| 22 | ✅ `fallback` | `??` gives a value when a call fails |
-| 23 | ✅ `try_catch` | `try { .. } catch { E { .. } => .. }` |
-| 24 | ✅ `results` | `try f()` keeps a failure as a `Result<T, E>` |
-| 25 | ✅ `defer` | `defer` runs cleanup on every exit |
-| 26 | ✅ `errdefer` | `errdefer` runs cleanup only on failure |
+| 20 | `fails` | `fails { E }` in a signature and `fail .Variant` |
+| 21 | `question_mark` | `?` passes a failure to the caller |
+| 22 | `fallback` | `??` gives a value when a call fails |
+| 23 | `try_catch` | `try { .. } catch { E { .. } => .. }` |
+| 24 | `results` | `try f()` keeps a failure as a `Result<T, E>` |
+| 25 | `defer` | `defer` runs cleanup on every exit |
+| 26 | `errdefer` | `errdefer` runs cleanup only on failure |
 
 ### 4. Ownership
 
 | # | Exercise | You learn |
 | --- | --- | --- |
-| 27 | `borrows` | Parameters are read-only borrows |
-| 28 | `mut_arguments` | `mut x: T` and `f(mut x)` at the call site |
-| 29 | `move_arguments` | `move x: T` and `f(move x)` |
-| 30 | `use_after_move` | A moved value is gone until you assign it again |
-| 31 | `clone` | `.clone()` makes a copy that you own |
-| 32 | `views` | A live view blocks writes to its source |
+| 27 | `borrows` | Parameters are read borrows |
+| 28 | `mut_arguments` | `mut x: T` and `f(mut x)` at the call |
+| 29 | `move_arguments` | `move x: T` keeps a value without a copy |
+| 30 | `use_after_move` | A moved variable is empty until you assign it again |
+| 31 | `clone` | `.clone()` makes a second owner |
+| 32 | `views` | A live view blocks changes to its source |
 | 33 | `copy_types` | `@derive(Copy)` for small values |
 | 34 | `linear_types` | A `linear` value must be used exactly once |
 
@@ -179,20 +182,20 @@ The ✅ exercises are ready. The other exercises are planned, and their names ca
 
 | # | Exercise | You learn |
 | --- | --- | --- |
-| 35 | `needs` | `needs { S }` names the services a function uses |
-| 36 | `provide` | `provide { L } { .. }` supplies a layer, for example `std.sys.Clock.Fixed` |
+| 35 | `needs` | `needs { S }` names the services that a function uses |
+| 36 | `provide` | `provide { L } { .. }` chooses a layer, such as `std.sys.Clock.Fixed` |
 | 37 | `mem_fs` | Test file code with `std.sys.MemFs` |
-| 38 | `own_service` | Declare a `service` and a `layer` |
-| 39 | `layer_stacks` | Wrapping layers and their order |
+| 38 | `own_service` | Declare a `service` and write a `layer` |
+| 39 | `wrapping_layers` | A layer that calls the layer below it |
 | 40 | `capture_output` | `std.sys.Stdio.Capture` in tests |
 
 ### 6. Testing
 
 | # | Exercise | You learn |
 | --- | --- | --- |
-| 41 | `assert_helpers` | `std.test.assert_eq` and `dbg(..)` |
-| 42 | `seeded_tests` | `(seed: u64, mut t: std.Tape)` and shrinking |
-| 43 | `property_tests` | `verify.property` from `pkg/verify` |
+| 41 | `debugging` | `dbg(..)` shows a value and gives it back |
+| 42 | `seeded_tests` | `(seed: u64, mut random: std.Tape)` and shrinking |
+| 43 | `property_tests` | `verify.property` from the `verify` package |
 | 44 | `contracts` | `requires` and `ensures` |
 | 45 | `refined_types` | `type Percent = u64 where self <= 100` |
 | 46 | `model_checking` | A `verify` model that checks every reachable state |
@@ -201,30 +204,30 @@ The ✅ exercises are ready. The other exercises are planned, and their names ca
 
 | # | Exercise | You learn |
 | --- | --- | --- |
-| 47 | `scoped_tasks` | `scope`, `fork` and `Task.join` |
-| 48 | `all` | `all { .. }` runs tasks and waits for every result |
+| 47 | `scoped_tasks` | `scope`, `fork` and `Task.join_ok` |
+| 48 | `all` | `all { .. }` runs tasks at the same time and waits for each result |
 | 49 | `race` | `race { .. }` keeps the first result and cancels the rest |
 | 50 | `timeouts` | `with_timeout(..)` and `std.tasks.Timeout` |
-| 51 | `channels` | `std.sync.Channel` |
-| 52 | `mutex_and_atomics` | `std.sync.Mutex` and `std.sync.Atomic` |
-| 53 | `parallel_map` | `par_map` with `std.tasks.PoolTasks` |
+| 51 | `channels` | `std.sync.Channel` between tasks |
+| 52 | `atomics` | `std.sync.Atomic` for a shared counter |
+| 53 | `parallel_map` | `std.tasks.par_map` with `std.tasks.PoolTasks` |
 
 ### 8. @derive
 
 | # | Exercise | You learn |
 | --- | --- | --- |
-| 54 | `derive_eq_show` | `@derive(Eq, Show)` for `==` and `"$x"` |
-| 55 | `derive_json` | `@derive(std.Json)`, `std.json.encode` and `decode` |
-| 56 | `derive_cli` | Command-line parsing from a struct |
+| 54 | `derive_eq_show` | `@derive(Eq, Show)` for `==` and `"${x}"` |
+| 55 | `derive_json` | `@derive(std.Json)` and `@std.Json(rename: ..)` |
+| 56 | `derive_cli` | `@derive(cli.Command)` for a command-line parser |
 
 ### 9. Bytes
 
 | # | Exercise | You learn |
 | --- | --- | --- |
-| 57 | `bytes_buffer` | `std.bytes.Bytes` and its `push_*` methods |
-| 58 | `byte_slices` | `[u8]` views and `d[a..b]` |
-| 59 | `utf8` | `to_str()` and the `std.Malformed` failure |
-| 60 | `reader` | `std.bytes.Reader` for binary input |
+| 57 | `bytes_buffer` | `std.bytes.Bytes`: decimal text and raw bytes |
+| 58 | `byte_slices` | `[u8]` views, `d[a..b]` and `find_byte` |
+| 59 | `utf8` | `from_utf8_slice` and `from_utf8_lossy` |
+| 60 | `reader` | `std.bytes.Reader`, big-endian and little-endian |
 
 ## How the repository works
 
@@ -235,7 +238,8 @@ The ✅ exercises are ready. The other exercises are planned, and their names ca
 | `hints/` | One hint for each exercise. |
 | `bloodlings` | The runner. |
 | `scripts/check-exercises.sh` | The check that CI runs. |
-| `package.blood` | The package manifest. It pins the Blood version. |
+| `package.blood` | The package manifest. It pins the Blood version and adds the `verify` test package. |
+| `package.lock` | The exact version of `verify`. |
 
 The runner copies one exercise at a time into `.bloodlings/current/`, then runs `blood test`.
 The package loads only that folder, because a syntax error in any loaded file stops the whole package.
@@ -247,7 +251,7 @@ Do not run `blood test` in the repository root yourself. It tests only the last 
 2. Put a short explanation and the task in comments at the top of the file.
 3. Write the working version in `solutions/NN_name.blood`. Change only the lines that the learner must fix.
 4. Write the hint in `hints/NN_name.txt`.
-5. Mark the exercise as ready in the curriculum above.
+5. Add the exercise to the curriculum above.
 6. Run the check:
 
    ```zsh

@@ -1,0 +1,37 @@
+// Exercise 60: Reading binary data
+//
+// `std.bytes.Reader.new(d)` reads numbers from the start of `d`, one after another.
+// Each read gives an `Option`, which is `.None` when not enough bytes are left.
+//
+//   - `r.u8()` reads one byte.
+//   - `r.u16_be()` reads 2 bytes, big-endian: the high byte comes first.
+//   - `r.u16_le()` reads 2 bytes, little-endian: the low byte comes first.
+//
+// Inside a function that gives an `Option`, `?` returns `.None` early, as with failures.
+// Network formats are usually big-endian.
+//
+// The test fails. The header stores its length big-endian. Fix `read_header`.
+
+namespace reader
+
+struct Header { version: u8, length: u16 }
+
+// A header is 1 byte of version, then 2 bytes of length.
+fn read_header(frame: [u8]) -> Option<Header> {
+    let r = std.bytes.Reader.new(frame)
+    let version = r.u8()?
+    let length = r.u16_le()?
+    .Some(Header { version, length })
+}
+
+test "read_header reads a big-endian length" {
+    let frame: [u8; 3] = [2, 0, 5]
+    let .Some(h) = read_header(frame) else {
+        assert false
+        return
+    }
+    assert h.version == 2
+    assert h.length == 5
+    let short: [u8; 2] = [2, 0]
+    assert read_header(short).is_none()
+}

@@ -1,0 +1,2 @@
+The compiler cannot prove that `n` is 100 or less.
+Let `Percent.check(n)` decide. It already gives an `Option<Percent>`.

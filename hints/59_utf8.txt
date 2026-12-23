@@ -1,0 +1,2 @@
+`from_utf8_slice` can fail, but `label` has no `fails` clause.
+Use `std.text.from_utf8_lossy(d)`, which never fails.

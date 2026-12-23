@@ -1,0 +1,2 @@
+The error shows that `t` moved into `wrap` before the `assert` reads it.
+Move the line `assert t.len() == 36` above the call to `wrap`.

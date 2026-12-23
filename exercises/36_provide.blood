@@ -1,0 +1,22 @@
+// Exercise 36: provide
+//
+// A `needs` list says which services a function uses, but not which implementation.
+// An implementation of a service is a layer. A test or `main` chooses the layers:
+//
+//     provide { std.sys.Clock.Fixed } { ... }
+//
+// Inside the block, every call to `std.sys.Clock` uses the `Fixed` layer.
+// `std.sys.Clock.Fixed` is a clock that always shows 0, so tests give the same result each time.
+// Only a test or `main` can provide a host service. Other functions pass the need up.
+//
+// This file does not compile. Give the test a clock.
+
+namespace provide
+
+fn stamp(message: str) -> str needs { std.sys.Clock } {
+    "[${std.sys.Clock.now()}] $message"
+}
+
+test "stamp puts the time before the message" {
+    assert stamp("ready") == "[0] ready"
+}

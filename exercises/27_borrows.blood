@@ -1,0 +1,22 @@
+// Exercise 27: Borrows
+//
+// A plain parameter, such as `s: str`, is a read borrow.
+// The function can read the value, but it cannot change it. The caller still owns the value.
+// Blood has no `&` for this. A read borrow is what you get when you write nothing.
+// Blood does not count references or collect garbage. The compiler checks each borrow.
+//
+// This file does not compile. Do not change the signature of `shout`.
+// Return a new `str` instead of changing `s`.
+
+namespace borrows
+
+fn shout(s: str) -> str {
+    s.push("!")
+    s
+}
+
+test "shout adds an exclamation mark" {
+    let word = "hello"
+    assert shout(word) == "hello!"
+    assert word == "hello"
+}

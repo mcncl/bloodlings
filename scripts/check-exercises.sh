@@ -22,6 +22,7 @@ problem() {
 }
 
 blood --version
+(cd "$root" && blood pkg fetch) || exit 1
 
 for exercise in "$root"/exercises/*.blood; do
     name=$(basename "$exercise" .blood)

@@ -1,0 +1,2 @@
+`fastest` only asks the primary server.
+Ask both, and keep the first answer: `race { primary()?, replica()? }`.

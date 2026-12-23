@@ -1,0 +1,3 @@
+The test uses `Greeter.Pirate`, but no layer has that name.
+Blood reports this as "unsupported construct: provide".
+Copy the `Greeter.English` layer, rename it to `Greeter.Pirate`, and change "hello" to "ahoy".

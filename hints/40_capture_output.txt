@@ -1,0 +1,3 @@
+`eprintln` writes to standard error, so standard output stays empty.
+Use `std.sys.Stdio.write_out("found $count items\n")?` instead.
+`write_out` does not add a newline, so put `\n` at the end of the text.

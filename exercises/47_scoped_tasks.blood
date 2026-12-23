@@ -1,0 +1,28 @@
+// Exercise 47: Scoped tasks
+//
+// `scope { ... }` holds tasks. It waits for all of its tasks before it ends.
+// `fork { expr }` starts a task that computes `expr`, and gives a `Task`.
+// `std.tasks.Task.join_ok(move t)` waits for the task and gives its value.
+// A `Task` is linear, so you must join or cancel every task that you start.
+//
+// Task code needs `std.tasks.Tasks`. `std.tasks.Tasks.Deterministic` runs tasks one at a time
+// in a fixed order, so a test gives the same result each time.
+//
+// This file does not compile. Use the result of both tasks.
+
+namespace scoped_tasks
+
+fn square(n: u64) -> u64 {
+    n * n
+}
+
+test "two tasks compute in one scope" {
+    provide { std.tasks.Tasks.Deterministic } {
+        let total = scope {
+            let a = fork { square(3) }
+            let b = fork { square(4) }
+            std.tasks.Task.join_ok(move a)
+        }
+        assert total == 25
+    }
+}

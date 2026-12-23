@@ -1,0 +1,2 @@
+`add_item` declares `mut cart`, so each call must also say `mut`.
+Write `add_item(mut cart, "tea")`, and do the same for the second call.

@@ -1,0 +1,3 @@
+Make the counter with `let hits = std.sync.Atomic.new(0u64)`.
+In each task, write `hits.fetch_add(1, .Relaxed)`.
+Read it with `hits.load(.SeqCst)` in the `assert`.

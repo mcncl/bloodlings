@@ -1,0 +1,2 @@
+`squares` needs `std.tasks.Tasks`, and the test gives no layer.
+Wrap the body of the test in `provide { std.tasks.PoolTasks } { ... }`.

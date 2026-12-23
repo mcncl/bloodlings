@@ -1,0 +1,2 @@
+`std.sys.Fs.Empty` refuses every write, so `write_text` fails.
+Change the `provide` line to use `std.sys.MemFs`.

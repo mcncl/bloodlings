@@ -1,0 +1,27 @@
+// Exercise 37: A file system in memory
+//
+// `std.sys.Fs` is the file system service. One service can have many layers:
+//
+//   - The real program uses the computer's disk.
+//   - `std.sys.MemFs` keeps files in memory. Each `provide` block starts empty.
+//   - `std.sys.Fs.Empty` has no files, and every write fails.
+//
+// Thus a test can use files without touching the disk, and without clean-up.
+// The code under test does not change. Only the `provide` line changes.
+//
+// The test fails with `std.sys.IoError`. Give it a file system that accepts writes.
+
+namespace mem_fs
+
+fn page_size() -> u64 needs { std.sys.Fs } {
+    let text = std.sys.Fs.read_text("page_size.txt") ?? ""
+    std.num.parse_u64(text.trim()) ?? 25
+}
+
+test "page_size reads its setting from a file" {
+    provide { std.sys.Fs.Empty } {
+        assert page_size() == 25
+        std.sys.write_text("page_size.txt", "50\n")?
+        assert page_size() == 50
+    }
+}

@@ -1,0 +1,2 @@
+The two `fetch` calls wait one after the other: 40 ms, then 30 ms.
+Replace the body of `fetch_both` with `all { fetch(40, 1)?, fetch(30, 2)? }`.

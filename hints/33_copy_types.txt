@@ -1,0 +1,2 @@
+`flip` moves `p`, so the test cannot read `p.x` after the call.
+Put `@derive(Copy)` on the line above `struct Point`.

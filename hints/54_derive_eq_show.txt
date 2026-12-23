@@ -1,0 +1,2 @@
+The test uses `==` and puts `a` into a string.
+Put `@derive(Eq, Show)` on the line above `struct Point`.
