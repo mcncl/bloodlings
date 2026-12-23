@@ -295,10 +295,11 @@ You need `wasm-ld` to link the editor. On Debian and Ubuntu, the `lld` package s
 
 ```zsh
 cd site
+blood pkg fetch
 blood run
 ```
 
-The command writes the site to `site/dist/`.
+`blood pkg fetch` gets the packages that the site uses. `blood run` writes the site to `site/dist/`.
 Each push to `main` builds the site and deploys it to Cloudflare Workers.
 The deploy needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
 `wrangler.jsonc` holds the Cloudflare settings.

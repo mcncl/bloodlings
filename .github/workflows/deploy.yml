@@ -31,7 +31,9 @@ jobs:
 
       - name: Build the site
         working-directory: site
-        run: blood run
+        run: |
+          blood pkg fetch
+          blood run
 
       - name: Deploy to Cloudflare Workers
         if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''

@@ -1,4 +1,4 @@
-// The bloodlings.dev site generator. Build it with `cd site && blood run`. The site goes into site/dist/.
+// The bloodlings.dev site generator. Build it with `cd site && blood pkg fetch && blood run`. The site goes into site/dist/.
 // Keep `toolchain` the same as in ../package.blood. `./bloodlings check` compares them.
 Package {
     name: "site"

@@ -46,4 +46,6 @@ jobs:
       - name: Build the site
         if: matrix.toolchain == 'pinned'
         working-directory: site
-        run: blood run
+        run: |
+          blood pkg fetch
+          blood run
