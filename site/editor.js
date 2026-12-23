@@ -110,8 +110,17 @@ async function start(pre) {
   tools.addEventListener("click", async (e) => {
     const action = e.target.closest("button")?.dataset.do;
     if (action === "copy") {
-      await navigator.clipboard.writeText(area.value);
-      say(`Copied. Paste it into exercises/${lesson}.blood.`);
+      if (!navigator.clipboard?.writeText) {
+        say("Clipboard access is unavailable. Copy your code manually.");
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(area.value);
+        say(`Copied. Paste it into exercises/${lesson}.blood.`);
+      } catch {
+        say("Could not copy. Select and copy your code manually.");
+      }
     } else if (action === "reset" && area.value !== original) {
       area.value = original;
       render();
