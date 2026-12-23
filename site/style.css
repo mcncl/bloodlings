@@ -164,6 +164,42 @@ pre code { background: none; padding: 0; color: inherit; }
 .diff .add { color: #9be29b; background: rgba(80, 200, 80, 0.12); display: inline-block; min-width: 100%; }
 .diff .del { color: #ff9aa9; background: rgba(214, 28, 58, 0.18); display: inline-block; min-width: 100%; }
 
+.failure { white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+
+.progress { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.progress .button { margin: 0; }
+.progress progress { accent-color: var(--red); vertical-align: middle; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.card {
+  display: block;
+  height: 100%;
+  padding: 12px 16px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  color: var(--fg);
+  text-decoration: none;
+}
+.card:hover { border-color: var(--red); }
+.card p { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+.card .number { color: var(--muted); }
+.card .state { float: right; font-size: 0.85rem; font-weight: 600; }
+.card[data-state="done"] { background: var(--panel); }
+
+.done button {
+  font: inherit;
+  font-weight: 600;
+  padding: 10px 20px;
+  border: 2px solid var(--red);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+}
+.done button[aria-pressed="true"] { background: var(--red); color: #fff; }
+
+[hidden] { display: none !important; }
+
 table { border-collapse: collapse; width: 100%; margin: 12px 0 24px; }
 th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { color: var(--muted); font-weight: 600; }
@@ -177,6 +213,9 @@ th { color: var(--muted); font-weight: 600; }
 footer { max-width: 920px; margin: 0 auto; padding: 24px; color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--line); }
 
 @media (max-width: 600px) {
+  .bar { flex-wrap: wrap; padding: 16px; }
+  .bar nav a { margin-left: 0; margin-right: 12px; font-size: 0.95rem; }
+  .bar nav a:last-child { margin-right: 0; }
   main { padding: 8px 16px 40px; }
   .editor pre, .editor textarea { font-size: 13px; padding: 12px 14px; }
 }

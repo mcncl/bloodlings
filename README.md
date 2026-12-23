@@ -289,6 +289,7 @@ Each week, CI also runs the check on the latest Blood release, so that a new rel
 
 The site at [bloodlings.dev](https://bloodlings.dev) comes from this repository.
 A Blood program in `site/` turns the README, the exercises and the hints into HTML.
+It also runs each exercise and shows the failure on the lesson page, so a build takes more than a minute.
 The lesson editor is `site/web.blood`, compiled to WebAssembly. It highlights the learner's code and shows the learner's changes.
 
 The editor build needs Clang 19 or later and `wasm-ld`. On Debian and Ubuntu, install the `clang-19` and `lld-19` packages, and put `/usr/lib/llvm-19/bin` first on your `PATH`.
