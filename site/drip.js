@@ -1,6 +1,8 @@
 // The mascot on the home page drips blood now and then. The blood hits what is below it on the page.
 // Blood does the work: site/drip.blood, compiled to bloodlings.wasm, moves the drops. This file draws them.
 
+import { pokeable } from "./poke.js";
+
 const DROPS = 24;
 const DROP = 6; // x, y, x speed, y speed, radius, and the box that the drop runs down, or -1
 const SIZE = 7.5; // The radius of a new drop.
@@ -22,6 +24,7 @@ async function start() {
 
   const body = document.body;
   body.style.position = "relative";
+  pokeable(mascot, blood, calm);
   const layer = add(body, "svg", { class: "blood", "aria-hidden": "true" });
   const shapes = Array.from({ length: DROPS }, () => {
     const g = add(layer, "g", { visibility: "hidden" });

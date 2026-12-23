@@ -330,6 +330,7 @@ A Blood program in `site/` turns the README, the exercises and the hints into HT
 It also runs each exercise and shows the failure on the lesson page, so a build takes more than a minute.
 The lesson editor is `site/web.blood`, compiled to WebAssembly. It highlights the learner's code and shows the learner's changes.
 The same file holds `site/drip.blood`, which moves the blood that drips from the mascot on the home page.
+It also holds `site/poke.blood`, which bends the mascot when a visitor pokes him.
 
 The editor build needs Clang 19 or later and `wasm-ld`. On Debian and Ubuntu, install the `clang-19` and `lld-19` packages, and put `/usr/lib/llvm-19/bin` first on your `PATH`.
 

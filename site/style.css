@@ -69,6 +69,10 @@ main { max-width: 920px; margin: 0 auto; padding: 8px 24px 48px; }
 .blood .dark { fill: #8f1a17; }
 .blood .stain { transition: opacity 3s; }
 
+/* The mascot while a poke moves him. site/poke.js draws it over the picture. */
+.poke { position: absolute; pointer-events: none; }
+.pokeable { cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+
 .button {
   display: inline-block;
   margin: 4px 6px;

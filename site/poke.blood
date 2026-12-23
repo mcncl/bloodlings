@@ -1,0 +1,397 @@
+// The mascot's soft body. A poke on the home page dents the clay, and the body wobbles.
+// The build compiles this file into site/dist/bloodlings.wasm. site/poke.js passes the pointer in and shows the picture.
+// A grid of nodes covers the picture. Springs join each node to its neighbours, and the picture moves with the nodes.
+// The nodes under the book, the hands and the feet never move, so those parts of the picture cannot bend.
+namespace site
+
+// All positions are in page pixels from the top left of the mascot, which is 220 pixels wide and high.
+// The grid is bigger than the mascot by MARGIN on each side, because a poke can push the body out of the picture.
+const MARGIN: f32 = 28.0
+const STEP: f32 = 4.0
+const SIDE: u64 = 70
+const FULL: f32 = 276.0
+
+// A node is seven numbers: how far it is from its place (x, y), its speed (x, y),
+// how deep the clay is dented, how much light the dent adds, and what the node belongs to.
+const NODE: u64 = 7
+const BODY: f32 = 0.0
+const HELD: f32 = 1.0
+const FACE: f32 = 2.0
+
+// The outline of the book, as x and y.
+const BOOK: [f32; 38] = [
+    50.6, 112.5, 61.4, 106.0, 70.0, 106.4, 82.4, 110.0, 92.0, 113.0, 99.6, 116.4, 109.7, 124.0,
+    121.0, 116.4, 129.0, 112.5, 138.2, 109.5, 156.8, 105.8, 163.3, 109.0, 169.2, 113.0, 166.2, 164.0,
+    117.4, 179.0, 112.5, 181.8, 105.3, 181.8, 58.0, 165.6, 53.5, 161.0,
+]
+const HAND: f32 = 15.2
+const HAND_Y: f32 = 142.8
+const LEFT_HAND: f32 = 49.1
+const RIGHT_HAND: f32 = 170.9
+const FEET: f32 = 200.0
+
+// The middle of the body. A poke pushes toward it.
+const MIDDLE_X: f32 = 110.0
+const MIDDLE_Y: f32 = 130.0
+
+// The middle of the book.
+const BOOK_X: f32 = 110.0
+const BOOK_Y: f32 = 144.0
+
+const TICK: f32 = 0.002
+const JOIN: f32 = 32000.0 // How strongly a node pulls its neighbours.
+const HOME: f32 = 90.0 // How strongly a node goes back to its place.
+// The face goes back harder. The clay between the mouth and the book is thin, and the face must not squash it flat.
+const FACE_HOME: f32 = 4000.0
+const SLOW: f32 = 5.0
+const THICK: f32 = 55.0 // How quickly neighbours come to the same speed.
+const FINGER: f32 = 20.0
+const PUSH: f32 = 800000.0
+const SPREAD: f32 = 400000.0
+
+// The distance from a point to the line from (ax, ay) to (bx, by).
+fn line_distance(x: f32, y: f32, ax: f32, ay: f32, bx: f32, by: f32) -> f32 {
+    let along = ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) * (bx - ax) + (by - ay) * (by - ay))
+    let t = std.f32.clamp(along, 0.0, 1.0)
+    std.f32.hypot(x - ax - t * (bx - ax), y - ay - t * (by - ay))
+}
+
+// The distance from a point to the book. It is 0 inside the book.
+fn book_distance(x: f32, y: f32) -> f32 {
+    let inside = false
+    let least = FULL
+    let n = BOOK.len()
+    for i in 0..n / 2 {
+        let ax = BOOK[i * 2]
+        let ay = BOOK[i * 2 + 1]
+        let bx = BOOK[(i * 2 + 2) % n]
+        let by = BOOK[(i * 2 + 3) % n]
+        if (ay > y) != (by > y) && x < ax + (y - ay) / (by - ay) * (bx - ax) {
+            inside = !inside
+        }
+        least = std.f32.min(least, line_distance(x, y, ax, ay, bx, by))
+    }
+    if inside { 0.0 } else { least }
+}
+
+// The distance from a point to what the mascot holds still: the book and his hands. It is 0 inside them.
+fn held_distance(x: f32, y: f32) -> f32 {
+    let left = std.f32.hypot(x - LEFT_HAND, y - HAND_Y) - HAND
+    let right = std.f32.hypot(x - RIGHT_HAND, y - HAND_Y) - HAND
+    std.f32.max(std.f32.min(book_distance(x, y), std.f32.min(left, right)), 0.0)
+}
+
+fn place_of(index: u64) -> f32 {
+    index.to_f32() * STEP - MARGIN
+}
+
+// Put each node in its place. A square of the grid that touches the book has all four corners held.
+@export("bl_poke_start")
+pub fn poke_start(mut nodes: [f32]) {
+    for row in 0..SIDE {
+        for column in 0..SIDE {
+            let n = (row * SIDE + column) * NODE
+            let x = place_of(column)
+            let y = place_of(row)
+            for i in 0..NODE {
+                nodes[n + i] = 0.0
+            }
+            let eyes = x >= 80.0 && x <= 140.0 && y >= 80.0 && y <= 100.0
+            let mouth = x >= 100.0 && x <= 120.0 && y >= 96.0 && y <= 104.0
+            nodes[n + 6] = if y >= FEET || held_distance(x, y) < STEP * 1.42 {
+                HELD
+            } else if eyes || mouth {
+                FACE
+            } else {
+                BODY
+            }
+        }
+    }
+}
+
+// Move the body by `dt` seconds. The finger is at (x, y), and `press` is 1 while it pushes and 0 when it is up.
+// Return how much the body still moves. The picture is at rest when this is near 0.
+@export("bl_poke")
+pub fn poke_step(mut nodes: [f32], x: f32, y: f32, press: f32, dt: f32) -> f32 {
+    let ticks = (dt / TICK).to_u64() + 1
+    let short = dt / ticks.to_f32()
+    for _ in 0..ticks {
+        speed_up(mut nodes, x, y, press, short)
+        keep_face(mut nodes)
+        for i in 0..SIDE * SIDE {
+            nodes[i * NODE] += nodes[i * NODE + 2] * short
+            nodes[i * NODE + 1] += nodes[i * NODE + 3] * short
+        }
+    }
+    dent(mut nodes, x, y, press, dt)
+    let most = 0.0f32
+    for i in 0..SIDE * SIDE {
+        let n = i * NODE
+        let moved = nodes[n].abs() + nodes[n + 1].abs() + (nodes[n + 2].abs() + nodes[n + 3].abs()) * 0.05
+        most = std.f32.max(most, std.f32.max(moved, nodes[n + 4]))
+    }
+    most
+}
+
+// The finger pushes the near clay toward the middle, and squeezes the clay around it outward.
+// A finger on the book or a hand pushes the book into the body, so the body swells around the book.
+fn speed_up(mut nodes: [f32], finger_x: f32, finger_y: f32, press: f32, dt: f32) {
+    let room = held_distance(finger_x, finger_y)
+    let on_book = room <= 0.0
+    let x = if on_book { BOOK_X } else { finger_x }
+    let y = if on_book { BOOK_Y } else { finger_y }
+    let wide = if on_book { FINGER * 2.4 } else { FINGER }
+    let far = std.f32.hypot(MIDDLE_X - x, MIDDLE_Y - y)
+    // The held nodes stiffen the clay near them, so push harder there.
+    let effort = press / (room + 30.0)
+    let push = if on_book { 0.0 } else { PUSH * effort / std.f32.max(far, 45.0) }
+    let spread = SPREAD * effort / wide
+    for row in 0..SIDE {
+        for column in 0..SIDE {
+            let n = (row * SIDE + column) * NODE
+            if nodes[n + 6] == HELD {
+                continue
+            }
+            // The clay past the last node moves with the last node.
+            let left = if column > 0 { n - NODE } else { n }
+            let right = if column + 1 < SIDE { n + NODE } else { n }
+            let up = if row > 0 { n - SIDE * NODE } else { n }
+            let down = if row + 1 < SIDE { n + SIDE * NODE } else { n }
+            let away_x = place_of(column) - x
+            let away_y = place_of(row) - y
+            let near = if press > 0.0 { std.f32.exp(-(away_x * away_x + away_y * away_y) / (2.0 * wide * wide)) } else { 0.0 }
+            let force_x = near * (push * (MIDDLE_X - x) + spread * away_x)
+            let force_y = near * (push * (MIDDLE_Y - y) + spread * away_y)
+            let home = if nodes[n + 6] == FACE { FACE_HOME } else { HOME }
+            for axis in 0..2 {
+                let force = if axis == 0 { force_x } else { force_y }
+                let at = n + axis
+                let pull = nodes[left + axis] + nodes[right + axis] + nodes[up + axis] + nodes[down + axis] - nodes[at] * 4.0
+                let drag = nodes[left + axis + 2] + nodes[right + axis + 2] + nodes[up + axis + 2] + nodes[down + axis + 2] - nodes[at + 2] * 4.0
+                nodes[at + 2] += (force + JOIN * pull - home * nodes[at] + THICK * drag - SLOW * nodes[at + 2]) * dt
+            }
+        }
+    }
+}
+
+// Give all the nodes of the face the same speed, so the eyes and the mouth move together and keep their shape.
+fn keep_face(mut nodes: [f32]) {
+    let count = 0.0f32
+    let speed_x = 0.0f32
+    let speed_y = 0.0f32
+    for i in 0..SIDE * SIDE {
+        if nodes[i * NODE + 6] == FACE {
+            count += 1.0
+            speed_x += nodes[i * NODE + 2]
+            speed_y += nodes[i * NODE + 3]
+        }
+    }
+    for i in 0..SIDE * SIDE {
+        if nodes[i * NODE + 6] == FACE {
+            nodes[i * NODE + 2] = speed_x / count
+            nodes[i * NODE + 3] = speed_y / count
+        }
+    }
+}
+
+// Clay takes the shape of the finger at once, and fills the dent again slowly.
+// The mascot's light comes from the top left, so the far wall of a dent is bright and the near wall is dark.
+fn dent(mut nodes: [f32], x: f32, y: f32, press: f32, dt: f32) {
+    let fill = std.f32.exp(-dt * 5.0)
+    let sink = 1.0 - std.f32.exp(-dt * 28.0)
+    for row in 0..SIDE {
+        for column in 0..SIDE {
+            let n = (row * SIDE + column) * NODE
+            if nodes[n + 6] == HELD {
+                continue
+            }
+            let away_x = place_of(column) - x
+            let away_y = place_of(row) - y
+            let depth = press * std.f32.exp(-(away_x * away_x + away_y * away_y) / (2.0 * 12.0 * 12.0))
+            let old = nodes[n + 4]
+            nodes[n + 4] = if depth > old { old + (depth - old) * sink } else { std.f32.max(depth, old * fill) }
+        }
+    }
+    for row in 1..SIDE - 1 {
+        for column in 1..SIDE - 1 {
+            let n = (row * SIDE + column) * NODE
+            if nodes[n + 6] == HELD {
+                continue
+            }
+            let across = nodes[n + NODE + 4] - nodes[n - NODE + 4]
+            let down = nodes[n + SIDE * NODE + 4] - nodes[n - SIDE * NODE + 4]
+            nodes[n + 5] = -0.4 * across - 0.35 * down - 0.08 * nodes[n + 4]
+        }
+    }
+}
+
+// Paint the bent mascot. `picture` and `out` are squares of `size` pixels, with four bytes for each pixel.
+// They cover the whole grid. A square of the grid that did not move keeps its exact pixels.
+@export("bl_poke_paint")
+pub fn poke_paint(nodes: [f32], picture: [u8], mut out: [u8], size: u64) {
+    let scale = size.to_f32() / FULL
+    for row in 0..SIDE - 1 {
+        let top = first_pixel(row, scale)
+        let bottom = std.num.min(first_pixel(row + 1, scale), size)
+        for column in 0..SIDE - 1 {
+            let left = first_pixel(column, scale)
+            let right = std.num.min(first_pixel(column + 1, scale), size)
+            let a = (row * SIDE + column) * NODE
+            let b = a + NODE
+            let c = a + SIDE * NODE
+            let d = c + NODE
+            if still(nodes, a) && still(nodes, b) && still(nodes, c) && still(nodes, d) {
+                for y in top..bottom {
+                    for i in (y * size + left) * 4..(y * size + right) * 4 {
+                        out[i] = picture[i]
+                    }
+                }
+                continue
+            }
+            for y in top..bottom {
+                let v = (y.to_f32() + 0.5) / scale / STEP - row.to_f32()
+                let u = (left.to_f32() + 0.5) / scale / STEP - column.to_f32()
+                // Along a row, each value changes by the same amount from one pixel to the next.
+                let start = [0.0f32, 0.0, 0.0]
+                let change = [0.0f32, 0.0, 0.0]
+                for i in 0..3 {
+                    let k = if i == 2 { 5 } else { i }
+                    let first = nodes[a + k] * (1.0 - v) + nodes[c + k] * v
+                    let second = nodes[b + k] * (1.0 - v) + nodes[d + k] * v
+                    start[i] = first + (second - first) * u
+                    change[i] = (second - first) / scale / STEP
+                }
+                for x in left..right {
+                    let far = (x - left).to_f32()
+                    let from_x = x.to_f32() - (start[0] + change[0] * far) * scale
+                    let from_y = y.to_f32() - (start[1] + change[1] * far) * scale
+                    sample(picture, mut out, size, (y * size + x) * 4, from_x, from_y, start[2] + change[2] * far)
+                }
+            }
+        }
+    }
+}
+
+// The first pixel whose middle is at or past the start of a square.
+fn first_pixel(index: u64, scale: f32) -> u64 {
+    (index.to_f32() * STEP * scale + 0.5).to_u64()
+}
+
+fn still(nodes: [f32], n: u64) -> bool {
+    nodes[n] == 0.0 && nodes[n + 1] == 0.0 && nodes[n + 5] == 0.0
+}
+
+// Mix the four pixels around (x, y) into the pixel at `to`. A clear pixel has no colour to give, so alpha is a weight.
+fn sample(picture: [u8], mut out: [u8], size: u64, to: u64, x: f32, y: f32, light: f32) {
+    let most = (size - 1).to_f32() - 0.01
+    let px = std.f32.clamp(x, 0.0, most)
+    let py = std.f32.clamp(y, 0.0, most)
+    let column = px.to_u64()
+    let row = py.to_u64()
+    let at = (row * size + column) * 4
+    let above = picture[at..at + 8]
+    let below = picture[at + size * 4..at + size * 4 + 8]
+    if above[3] == 0 && above[7] == 0 && below[3] == 0 && below[7] == 0 {
+        out[to + 3] = 0
+        return
+    }
+    let u = px - column.to_f32()
+    let v = py - row.to_f32()
+    let wa = (1.0 - u) * (1.0 - v) * above[3].to_f32()
+    let wb = u * (1.0 - v) * above[7].to_f32()
+    let wc = (1.0 - u) * v * below[3].to_f32()
+    let wd = u * v * below[7].to_f32()
+    let alpha = wa + wb + wc + wd
+    if alpha < 0.5 {
+        out[to + 3] = 0
+        return
+    }
+    for i in 0..3 {
+        let colour = (wa * above[i].to_f32() + wb * above[4 + i].to_f32() + wc * below[i].to_f32() + wd * below[4 + i].to_f32()) / alpha
+        // The mascot's shadows are a deeper red, so green and blue change more than red.
+        let tint = if i == 0 { 0.7f32 } else { 1.5f32 }
+        out[to + i] = (colour * std.f32.max(1.0 + light * tint, 0.0) + 0.5).to_u8()
+    }
+    out[to + 3] = (alpha + 0.5).to_u8()
+}
+
+// Where the tests poke: the tip, the left side, the face, the book, a hand and the belly.
+const POKES: [f32; 12] = [110.0, 20.0, 50.0, 90.0, 95.0, 85.0, 110.0, 145.0, 170.0, 143.0, 70.0, 180.0]
+
+fn no_nodes() -> Vec<f32> {
+    let nodes: Vec<f32> = []
+    for _ in 0..SIDE * SIDE * NODE {
+        nodes.push(0.0)
+    }
+    nodes
+}
+
+// A picture with a different colour in each pixel, one pixel for each page pixel.
+fn test_picture() -> Vec<u8> {
+    let picture: Vec<u8> = []
+    for y in 0..FULL.to_u64() {
+        for x in 0..FULL.to_u64() {
+            picture.push((x % 251).to_u8())
+            picture.push((y % 251).to_u8())
+            picture.push(((x * 7 + y * 13) % 251).to_u8())
+            picture.push(255)
+        }
+    }
+    picture
+}
+
+test "a poke anywhere moves the body, but no pixel of the book or the hands changes" {
+    let picture = test_picture()
+    let size = FULL.to_u64()
+    for p in 0..POKES.len() / 2 {
+        let nodes = no_nodes()
+        poke_start(mut nodes)
+        let out = picture.clone()
+        for frame in 0..12 {
+            let press = if frame < 8 { 1.0f32 } else { 0.0f32 }
+            let _ = poke_step(mut nodes, POKES[p * 2], POKES[p * 2 + 1], press, 0.016)
+            poke_paint(nodes, picture, mut out, size)
+            let book = 0u64
+            let body = 0u64
+            for i in 0..size * size {
+                let x = (i % size).to_f32() + 0.5 - MARGIN
+                let y = (i / size).to_f32() + 0.5 - MARGIN
+                if out[i * 4] == picture[i * 4] && out[i * 4 + 1] == picture[i * 4 + 1] {
+                    continue
+                }
+                if held_distance(x, y) <= 0.0 {
+                    book += 1
+                } else {
+                    body += 1
+                }
+            }
+            assert book == 0
+            assert body > 100
+        }
+    }
+}
+
+test "fast pokes in one place never fold the picture, and the body comes to rest" {
+    for p in 0..POKES.len() / 2 {
+        let nodes = no_nodes()
+        poke_start(mut nodes)
+        let least = 1.0f32
+        let motion = 0.0f32
+        for frame in 0..120 {
+            let press = if frame % 14 < 7 { 1.0f32 } else { 0.0f32 }
+            motion = poke_step(mut nodes, POKES[p * 2], POKES[p * 2 + 1], press, 0.016)
+            for i in 0..SIDE * SIDE - SIDE {
+                if i % SIDE + 1 < SIDE {
+                    least = std.f32.min(least, 1.0 + (nodes[(i + 1) * NODE] - nodes[i * NODE]) / STEP)
+                }
+                least = std.f32.min(least, 1.0 + (nodes[(i + SIDE) * NODE + 1] - nodes[i * NODE + 1]) / STEP)
+            }
+        }
+        assert least > 0.1
+        assert motion > 0.5
+        for _ in 0..180 {
+            motion = poke_step(mut nodes, 0.0, 0.0, 0.0, 0.016)
+        }
+        assert motion < 0.05
+    }
+}
