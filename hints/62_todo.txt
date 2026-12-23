@@ -1,0 +1,5 @@
+Step 1. `std.json.encode(items)` gives the text, and `std.sys.write_text(FILE, text)?` writes it.
+        In `load`, ask `std.sys.Fs.exists(FILE)?` first. Then use `std.sys.Fs.read_text(FILE)?`
+        and `std.json.decode<Vec<Item>>(text)?`.
+Step 2. First refuse 0 and each number above `items.len()`. Then change `items[number - 1].done`.
+Step 3. Use an `if` expression: `if item.done { "x" } else { " " }`.

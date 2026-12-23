@@ -1,0 +1,120 @@
+// Exercise 61: A search tool
+//
+// In this section you build whole programs. Each file has a `main`, so it is a real tool.
+// The tests guide you through the numbered steps. When they pass, run the tool:
+//
+//     blood run exercises/61_search.blood -- needs exercises
+//     blood run exercises/61_search.blood -- -i BLOOD README.md
+//
+// It prints each line that contains a text, from one file or from a whole folder.
+// Exercises 09, 37 and 56 show the parts that you need.
+//
+//   - `std.text.lower(s)` gives a copy of `s` in small letters.
+//   - `std.sys.Fs.list(dir)?` gives the entries of a folder. Each entry has a `name`.
+//   - `std.path.join(dir, name)` makes the path of an entry.
+//
+//   - Step 1: Write the loop in `find_all`.
+//   - Step 2: Make `search` look inside folders. A function can call itself.
+
+namespace search
+
+@derive(cli.Command)
+struct Args {
+    @cli.Command(positional: true, help: "The text to find") wanted: str,
+    @cli.Command(positional: true, help: "The file or folder to search") path: str,
+    @cli.Command(short: "i", help: "Ignore the difference between capital and small letters") ignore_case: bool,
+}
+
+struct Match { path: str, line: u64, text: str }
+
+// Each line of `text` that contains `args.wanted`. The first line is line 1.
+fn find_all(path: str, text: str, args: Args) -> Vec<Match> {
+    let found: Vec<Match> = []
+    let number: u64 = 0
+    for line in text.lines() {
+        number += 1
+        let hit = if args.ignore_case {
+            std.text.lower(line).contains(std.text.lower(args.wanted))
+        } else {
+            line.contains(args.wanted)
+        }
+        if hit {
+            found.push(Match { path: path.clone(), line: number, text: line.clone() })
+        }
+    }
+    found
+}
+
+// Add the matches in the file or folder at `path` to `found`.
+fn search(path: str, args: Args, mut found: Vec<Match>) needs { std.sys.Fs } fails { std.sys.IoError } {
+    if std.sys.Fs.stat(path)?.kind is .Dir {
+        for entry in std.sys.Fs.list(path)? {
+            // Skip hidden entries, such as `.git`.
+            if !entry.name.starts_with(".") {
+                search(std.path.join(path, entry.name), args, mut found)?
+            }
+        }
+        return
+    }
+    // Skip a file that is not text.
+    let text = std.text.from_utf8(std.sys.Fs.read(path)?) ?? return
+    for m in find_all(path, text, args) {
+        found.push(m.clone())
+    }
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        try {
+            let args = cli.parse<Args>(std.os.args())?
+            let found: Vec<Match> = []
+            search(args.path, args, mut found)?
+            for m in found {
+                // "\u{1b}[35m" and similar codes set the colour in a terminal.
+                std.sys.Stdio.write_out("\u{1b}[35m${m.path}\u{1b}[0m:\u{1b}[32m${m.line}\u{1b}[0m: ${m.text.trim()}\n")?
+            }
+            if found.is_empty() { 1 } else { 0 }
+        } catch {
+            cli.Usage { message, code, .. } => {
+                std.sys.Stdio.eprintln(message)
+                code
+            }
+            std.sys.IoError { path, .. } => {
+                std.sys.Stdio.eprintln("search: cannot read $path")
+                2
+            }
+        }
+    }
+}
+
+test "step 1: find_all gives the matching lines and their numbers" {
+    let args = Args { wanted: "blood", path: "", ignore_case: false }
+    let found = find_all("a.txt", "Blood\nno\nblood\nmore blood", args)
+    assert found.len() == 2
+    assert found[0].line == 3
+    assert found[0].text == "blood"
+    assert found[1].line == 4
+}
+
+test "step 1: find_all can ignore capital letters" {
+    let args = Args { wanted: "BLOOD", path: "", ignore_case: true }
+    let found = find_all("a.txt", "Blood\nno\nblood", args)
+    assert found.len() == 2
+    assert found[0].text == "Blood"
+}
+
+test "step 2: search looks in folders inside folders" {
+    provide { std.sys.MemFs } {
+        std.sys.Fs.make_dir_all("notes/old")?
+        std.sys.Fs.make_dir_all("notes/.git")?
+        std.sys.write_text("notes/new.txt", "one drop")?
+        std.sys.write_text("notes/old/first.txt", "no\nlast drop")?
+        std.sys.write_text("notes/.git/config", "drop")?
+        let found: Vec<Match> = []
+        search("notes", Args { wanted: "drop", path: "notes", ignore_case: false }, mut found)?
+        assert found.len() == 2
+        let old = found.filter { m => m.path == "notes/old/first.txt" }
+        assert old.len() == 1
+        assert old[0].line == 2
+    }
+}

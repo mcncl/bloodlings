@@ -234,7 +234,7 @@ ${markdown(row.learn)}</a></li>
     }
     page("Lessons · Bloodlings", "../", """
 <h1>Lessons</h1>
-<p>The course has ${lessons.len()} exercises. Each exercise teaches one idea.</p>
+<p>The course has ${lessons.len()} exercises. Each exercise teaches one idea. The last section has projects: whole programs that you finish and then use.</p>
 <p class="progress">${continue_link(lessons, "")} <span class="count" hidden><progress max="${lessons.len()}" value="0" aria-label="Lessons done"></progress> <span></span></span></p>
 $cards</ul>
 """)

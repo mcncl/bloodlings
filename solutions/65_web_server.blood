@@ -1,0 +1,156 @@
+// Exercise 65: A web server
+//
+// This is the last exercise, and it answers real browsers. When the tests pass, start it:
+//
+//     blood run exercises/65_web_server.blood
+//
+// Then open http://localhost:8080 in your browser. Press Ctrl-C to stop.
+//
+// A browser sends text. The first line has a method, a path and a version:
+//
+//     GET /hello/Ben HTTP/1.1
+//
+// The server sends text back: a status line, some headers, an empty line, and then the body.
+// Each line in the head ends with "\r\n". `Content-Length` is the number of bytes in the body.
+// Exercises 15, 17, 48, 52 and 58 show the parts that you need.
+//
+//   - Step 1: Write `parse_request`. A first line without exactly three parts gives `.None`.
+//   - Step 2: Finish the head in `encode`.
+//   - Step 3: Add a route: `/hello/NAME` answers "Hello, NAME!" and a line end, as "text/plain".
+//
+// Then add a route of your own.
+
+namespace web_server
+
+const PORT: u16 = 8080
+const PAGE: str = """
+<!doctype html>
+<title>Made with Blood</title>
+<body style="font: 20px system-ui; text-align: center; padding: 15vh 1em; background: #160b0f; color: #fdf0d5">
+<h1 style="color: #ff5a5f">It's alive.</h1>
+<p>A web server that you wrote in Blood sent you this page.</p>
+"""
+
+struct Request { method: str, path: str }
+
+struct Response { status: str, kind: str, body: str }
+
+// Read the first line of a request.
+fn parse_request(text: str) -> Option<Request> {
+    let first = text.lines().get_cloned(0)?
+    let parts = first.trim().split(" ")
+    if parts.len() != 3 {
+        return .None
+    }
+    .Some(Request { method: parts[0].clone(), path: parts[1].clone() })
+}
+
+// The response as the text that a browser reads.
+fn encode(r: Response) -> str {
+    let head = "HTTP/1.1 ${r.status}\r\nConnection: close\r\n"
+    head.push("Content-Type: ${r.kind}; charset=utf-8\r\n")
+    head.push("Content-Length: ${r.body.len()}\r\n")
+    "$head\r\n${r.body}"
+}
+
+// Choose the answer to a request. `visits` counts how often the home page was open.
+fn route(req: Request, visits: std.sync.Atomic<u64>) -> Response {
+    if req.method != "GET" {
+        return Response { status: "405 Method Not Allowed", kind: "text/plain", body: "This server only answers GET.\n" }
+    }
+    match req.path {
+        p if p == "/" => {
+            let visit = visits.fetch_add(1, .Relaxed) + 1
+            Response { status: "200 OK", kind: "text/html", body: "$PAGE<p>Visit $visit</p>\n" }
+        }
+        p if p.starts_with("/hello/") => {
+            Response { status: "200 OK", kind: "text/plain", body: "Hello, ${p["/hello/".len()..]}!\n" }
+        }
+        _ => Response { status: "404 Not Found", kind: "text/plain", body: "There is nothing here.\n" },
+    }
+}
+
+// Read one request from `client`, and send the answer.
+fn answer(client: std.os.Fd, visits: std.sync.Atomic<u64>) needs { std.sys.Net } fails { std.sys.IoError } {
+    let input = std.bytes.Bytes.new()
+    let _ = std.sys.Net.recv(client, mut input)?
+    let response = if parse_request(std.text.from_utf8_lossy(input.view_of())) is .Some(req) {
+        route(req, visits)
+    } else {
+        Response { status: "400 Bad Request", kind: "text/plain", body: "I cannot read that request.\n" }
+    }
+    std.sys.Net.send(client, encode(response))?
+}
+
+// Answer one browser after another. Many workers can share one listener.
+fn work(listener: std.os.Fd, visits: std.sync.Atomic<u64>) needs { std.sys.Net } {
+    while true {
+        let client = std.sys.Net.accept(listener) ?? continue
+        // A failure here means that the browser went away. Wait for the next one.
+        answer(client, visits) ?? ()
+        std.sys.Net.close_quiet(move client)
+    }
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        try {
+            // `localhost` accepts only browsers on this computer.
+            let listener = std.sys.Net.listen(std.sys.SocketAddr.localhost(PORT), std.sys.ListenOptions {})?
+            std.sys.Stdio.eprintln("Open http://localhost:$PORT in your browser.")
+            let visits = std.sync.Atomic.new(0u64)
+            // Browsers can open spare connections, so one worker is not enough.
+            let _ = all {
+                work(listener, visits),
+                work(listener, visits),
+                work(listener, visits),
+                work(listener, visits),
+                work(listener, visits),
+                work(listener, visits),
+            }
+            std.sys.Net.close_quiet(move listener)
+            0
+        } catch {
+            std.sys.IoError { .. } => {
+                std.sys.Stdio.eprintln("web_server: cannot use port $PORT. Is another program using it?")
+                1
+            }
+        }
+    }
+}
+
+test "step 1: parse_request reads the method and the path" {
+    let .Some(req) = parse_request("GET /hello/Ben HTTP/1.1\r\nHost: localhost\r\n\r\n") else {
+        assert false
+        return
+    }
+    assert req.method == "GET"
+    assert req.path == "/hello/Ben"
+    assert parse_request("").is_none()
+    assert parse_request("GET /\r\nHost: localhost\r\n\r\n").is_none()
+}
+
+test "step 2: encode writes the head, an empty line and the body" {
+    let r = Response { status: "200 OK", kind: "text/plain", body: "café" }
+    let text = encode(r)
+    assert text.starts_with("HTTP/1.1 200 OK\r\n")
+    assert text.contains("\r\nContent-Type: text/plain; charset=utf-8\r\n")
+    assert text.contains("\r\nContent-Length: 5\r\n")
+    assert text.ends_with("\r\n\r\ncafé")
+}
+
+test "step 3: route says hello" {
+    let visits = std.sync.Atomic.new(0u64)
+    let r = route(Request { method: "GET", path: "/hello/Ben" }, visits)
+    assert r.status == "200 OK"
+    assert r.body == "Hello, Ben!\n"
+}
+
+test "all steps: route counts visits and refuses the rest" {
+    let visits = std.sync.Atomic.new(0u64)
+    let home = Request { method: "GET", path: "/" }
+    assert route(home, visits).body.contains("Visit 1<")
+    assert route(home, visits).body.contains("Visit 2<")
+    assert route(Request { method: "GET", path: "/nope" }, visits).status == "404 Not Found"
+    assert route(Request { method: "POST", path: "/" }, visits).status == "405 Method Not Allowed"
+}

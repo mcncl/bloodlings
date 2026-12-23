@@ -1,0 +1,5 @@
+Step 1. Keep a line number that starts at 0, and add 1 for each line of `text.lines()`.
+        For `ignore_case`, compare `std.text.lower(line)` with `std.text.lower(args.wanted)`.
+        Add a match with `found.push(Match { path: path.clone(), line: number, text: line.clone() })`.
+Step 2. Loop over `std.sys.Fs.list(path)?`. Skip each `entry.name` that starts with ".".
+        For the others, call `search(std.path.join(path, entry.name), args, mut found)?`.

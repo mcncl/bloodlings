@@ -9,7 +9,7 @@
 Bloodlings teaches you to read and write [Blood](https://github.com/anomalyco/blood) by fixing small broken programs.
 It follows the model of [Ziglings](https://codeberg.org/ziglings/exercises) and [Rustlings](https://github.com/rust-lang/rustlings).
 
-Each exercise teaches one idea. Comments at the top of the file explain the idea and tell you what to fix.
+Each exercise teaches one idea, and the last section has five projects to build. Comments at the top of the file explain the idea and tell you what to fix.
 An exercise does not compile, or its `test` block fails. You fix the code until `blood test` passes.
 
 > [!WARNING]
@@ -112,7 +112,7 @@ If you do not have Clang, run the tests on Blood's interpreter:
 BLOODLINGS_ENGINE=vm ./bloodlings watch
 ```
 
-The interpreter cannot run exercises 35, 37, 40, 43, 46, 53 and 56. These exercises need Clang.
+The interpreter cannot run exercises 35, 37, 40, 43, 46, 53, 56, 61, 62 and 65. These exercises need Clang.
 
 To start an exercise again, restore it from Git:
 
@@ -129,7 +129,7 @@ git restore exercises/07_interpolation.blood
 
 ## Curriculum
 
-The course has 60 exercises in nine sections.
+The course has 65 exercises in ten sections.
 
 ### 1. Basics
 
@@ -235,6 +235,19 @@ The course has 60 exercises in nine sections.
 | 58 | `byte_slices` | `[u8]` views, `d[a..b]` and `find_byte` |
 | 59 | `utf8` | `from_utf8_slice` and `from_utf8_lossy` |
 | 60 | `reader` | `std.bytes.Reader`, big-endian and little-endian |
+
+### 10. Projects
+
+Each project is a whole program in one file. When its tests pass, run it with `blood run`.
+The comments at the top of the file show the command.
+
+| # | Exercise | You build |
+| --- | --- | --- |
+| 61 | `search` | A command-line tool that finds text in files and folders |
+| 62 | `todo` | A to-do list that saves to a JSON file |
+| 63 | `life` | The Game of Life, animated in your terminal |
+| 64 | `calculator` | A calculator that reads sums, with brackets |
+| 65 | `web_server` | A web server that answers your browser |
 
 ## How the repository works
 

@@ -1,0 +1,130 @@
+// Exercise 63: The Game of Life
+//
+// Each cell in a grid is alive or dead. Three rules make the next generation:
+//
+//   - A live cell with 2 or 3 live neighbours stays alive.
+//   - A dead cell with exactly 3 live neighbours becomes alive.
+//   - Every other cell is dead.
+//
+// From those rules come shapes that blink, crawl and grow. When the tests pass, watch them:
+//
+//     blood run exercises/63_life.blood
+//     blood run exercises/63_life.blood -- 500
+//
+// The number is how many generations to show. Press Ctrl-C to stop.
+// Exercises 09, 12 and 17 show the parts that you need.
+//
+//   - Step 1: Write `neighbours`. The grid wraps: the cell to the left of column 0 is in the last column.
+//     A `u64` cannot go below 0, so `x - 1` stops the program when `x` is 0.
+//     `(x + width - 1) % width` is safe.
+//   - Step 2: Write the rules in `next`.
+
+namespace life
+
+struct Grid { width: u64, height: u64, cells: Vec<bool> }
+
+// Make a grid from rows of text. '#' is a live cell.
+fn Grid.from_rows(rows: Vec<str>) -> Grid {
+    let cells: Vec<bool> = []
+    for row in rows {
+        for i in 0..row.len() {
+            cells.push(row.byte(i) == '#')
+        }
+    }
+    Grid { width: rows[0].len(), height: rows.len(), cells }
+}
+
+fn Grid.alive(g: Grid, x: u64, y: u64) -> bool {
+    g.cells[y * g.width + x]
+}
+
+// How many of the 8 cells around (x, y) are alive.
+fn Grid.neighbours(g: Grid, x: u64, y: u64) -> u64 {
+    let count: u64 = 0
+    for dy in 0..3 {
+        for dx in 0..3 {
+            let is_self = dx == 1 && dy == 1
+            if !is_self && g.alive((x + g.width + dx - 1) % g.width, (y + g.height + dy - 1) % g.height) {
+                count += 1
+            }
+        }
+    }
+    count
+}
+
+// The next generation.
+fn Grid.next(g: Grid) -> Grid {
+    let cells: Vec<bool> = []
+    for y in 0..g.height {
+        for x in 0..g.width {
+            let n = g.neighbours(x, y)
+            cells.push(n == 3 || (n == 2 && g.alive(x, y)))
+        }
+    }
+    Grid { width: g.width, height: g.height, cells }
+}
+
+// The grid as text. Each cell is two characters wide, so that it looks square.
+fn Grid.show(g: Grid) -> str {
+    let out = ""
+    for y in 0..g.height {
+        for x in 0..g.width {
+            out.push(if g.alive(x, y) { "██" } else { "  " })
+        }
+        out.push("\n")
+    }
+    out
+}
+
+// Seven cells that grow for more than 5,000 generations on an endless grid.
+const ACORN: [str; 3] = [".#.....", "...#...", "##..###"]
+
+fn start() -> Grid {
+    let rows: Vec<str> = []
+    for y in 0..22 {
+        let row = if y >= 9 && y < 12 { "${std.text.repeat(".", 16)}${ACORN[y - 9]}" } else { "" }
+        rows.push("$row${std.text.repeat(".", 40 - row.len())}")
+    }
+    Grid.from_rows(rows)
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        let generations = std.num.parse_u64(std.os.args().get_cloned(0) ?? "") ?? 200
+        let grid = start()
+        for i in 1..=generations {
+            // Move the cursor to the top left, then draw over the last picture.
+            let clear = if i == 1 { "\u{1b}[2J" } else { "" }
+            std.sys.Stdio.write_out("$clear\u{1b}[H\u{1b}[31m${grid.show()}\u{1b}[0mGeneration $i\n") ?? return 1
+            std.sys.Clock.sleep(std.time.millis(80))
+            grid = grid.next()
+        }
+        0
+    }
+}
+
+test "step 1: neighbours counts the cells around a cell, but not the cell" {
+    let g = Grid.from_rows([".....", ".##..", ".#...", ".....", "....."])
+    assert g.neighbours(1, 1) == 2
+    assert g.neighbours(2, 2) == 3
+    assert g.neighbours(4, 4) == 0
+}
+
+test "step 1: the grid wraps at its edges" {
+    let g = Grid.from_rows(["#...", "....", "....", "...#"])
+    assert g.neighbours(0, 0) == 1
+    assert g.neighbours(3, 0) == 2
+    assert g.neighbours(0, 3) == 2
+}
+
+test "step 2: a blinker turns, and turns back" {
+    let g = Grid.from_rows([".....", "..#..", "..#..", "..#..", "....."])
+    let turned = g.next()
+    assert turned.cells == Grid.from_rows([".....", ".....", ".###.", ".....", "....."]).cells
+    assert turned.next().cells == g.cells
+}
+
+test "step 2: a block of four does not change" {
+    let g = Grid.from_rows(["....", ".##.", ".##.", "...."])
+    assert g.next().cells == g.cells
+}

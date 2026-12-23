@@ -1,0 +1,6 @@
+Step 1. `text.lines().get_cloned(0)?` gives the first line, or returns `.None` for an empty text.
+        Then use `.trim().split(" ")`, and check that there are 3 parts.
+Step 2. Use `head.push(..)` once for each header. End each header with "\r\n".
+        `r.body.len()` counts bytes, which is what `Content-Length` needs.
+Step 3. Use a guard: `p if p.starts_with("/hello/") => { .. }`.
+        The name is the rest of the path: `p["/hello/".len()..]`.

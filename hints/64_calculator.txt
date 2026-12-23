@@ -1,0 +1,5 @@
+Step 1. Copy the loop from `sum`. Use '*' and '/' in place of '+' and '-', and call `p.value()?`.
+        For '/', keep the value in a variable. If it is 0.0, use `fail .DivideByZero`.
+Step 2. Look at how `value` handles '-'. For '(', add 1 to `p.at` and call `p.sum()?`.
+        Then `p.peek()` must be ')'. If it is not, use `fail .Unexpected { at: p.at }`.
+        Add 1 to `p.at` again, and return the sum.
