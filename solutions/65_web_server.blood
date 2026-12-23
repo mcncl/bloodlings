@@ -1,6 +1,6 @@
 // Exercise 65: A web server
 //
-// This is the last exercise, and it answers real browsers. When the tests pass, start it:
+// This program answers real browsers. When the tests pass, start it:
 //
 //     blood run exercises/65_web_server.blood
 //

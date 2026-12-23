@@ -4,6 +4,10 @@ Package {
     name: "bloodlings"
     src: ".bloodlings/current"
     toolchain: "0.0.19"
+    // Exercise 66 uses the `tui` package. These are the lines that `blood pkg add tui` prints, and `ffi`.
+    ffi: Ffi {}
+    deps: [Dep { name: "tui", source: .Blood, caps: [.Env], allow_ffi: true }]
+    grants: [Grant { via: ["tui", "terminal"], caps: [.Env], allow_ffi: true }]
     // Exercises 43 and 46 use the `verify` package.
     test_deps: [Dep { name: "verify", source: .Blood }]
 }

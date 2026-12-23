@@ -9,7 +9,7 @@
 Bloodlings teaches you to read and write [Blood](https://github.com/anomalyco/blood) by fixing small broken programs.
 It follows the model of [Ziglings](https://codeberg.org/ziglings/exercises) and [Rustlings](https://github.com/rust-lang/rustlings).
 
-Each exercise teaches one idea, and the last section has five projects to build. Comments at the top of the file explain the idea and tell you what to fix.
+Each exercise teaches one idea, and the last section has six projects to build. Comments at the top of the file explain the idea and tell you what to fix.
 An exercise does not compile, or its `test` block fails. You fix the code until `blood test` passes.
 
 > [!WARNING]
@@ -83,7 +83,7 @@ You do not need to install the pinned version yourself.
 
    The runner checks the exercises in order and stops at the first one that fails.
    It shows the compiler output and your progress.
-   The first run downloads one test package, so it needs an internet connection.
+   The first run downloads the packages that the course uses, so it needs an internet connection.
 
 4. Open the exercise that the runner names, for example `exercises/01_hello.blood`.
 
@@ -112,7 +112,7 @@ If you do not have Clang, run the tests on Blood's interpreter:
 BLOODLINGS_ENGINE=vm ./bloodlings watch
 ```
 
-The interpreter cannot run exercises 35, 37, 40, 43, 46, 53, 56, 61, 62 and 65. These exercises need Clang.
+The interpreter cannot run exercises 35, 37, 40, 43, 46, 53, 56, 61, 62, 65 and 66. These exercises need Clang.
 
 To start an exercise again, restore it from Git:
 
@@ -129,7 +129,7 @@ git restore exercises/07_interpolation.blood
 
 ## Curriculum
 
-The course has 65 exercises in ten sections.
+The course has 66 exercises in ten sections.
 
 ### 1. Basics
 
@@ -248,6 +248,7 @@ The comments at the top of the file show the command.
 | 63 | `life` | The Game of Life, animated in your terminal |
 | 64 | `calculator` | A calculator that reads sums, with brackets |
 | 65 | `web_server` | A web server that answers your browser |
+| 66 | `blood_trail` | A game in your terminal, where you leave a trail of blood |
 
 ## Build next
 
@@ -255,7 +256,7 @@ When you finish the course, build one of these. They use Blood's own packages, a
 
 | Build | You learn | Packages |
 | --- | --- | --- |
-| Snake in your terminal | Key presses, timers and drawing | `tui` |
+| A file browser in your terminal | Folders, lists and keyboard focus | `tui` |
 | A GitHub star counter | Web requests, and tests that need no network | `http` |
 | A link shortener | Routes, SQL and stored data | `http`, `bsqlite` |
 | A blog generator | Markdown, HTML and many files | `md` |
@@ -264,13 +265,13 @@ When you finish the course, build one of these. They use Blood's own packages, a
 Start a project outside this folder, then add a package:
 
 ```zsh
-blood new snake
-cd snake
+blood new browser
+cd browser
 blood pkg add tui
 ```
 
 Some packages need permissions, for example to use the network. Then `blood pkg add` changes nothing and prints the lines to add to `package.blood`.
-Add them, then run `blood pkg lock`. A `tui` project also needs the line `ffi: Ffi {}`, which the command does not print.
+Add them, then run `blood pkg lock`. A `tui` project also needs the line `ffi: Ffi {}`, which the command does not print. The course's own `package.blood` shows all of them.
 `blood guide packages` lists every package.
 
 ## How the repository works
@@ -284,8 +285,8 @@ Add them, then run `blood pkg lock`. A `tui` project also needs the line `ffi: F
 | `runner/` | The runner, written in Blood, with its own `package.blood` and tests. |
 | `site/` | The [bloodlings.dev](https://bloodlings.dev) site generator, written in Blood. Its lesson editor is Blood compiled to WebAssembly. |
 | `assets/` | The Bloodlings mascot, and the drop that falls from him on the home page. |
-| `package.blood` | The package manifest. It pins the Blood version and adds the `verify` test package. |
-| `package.lock` | The exact version of `verify`. |
+| `package.blood` | The package manifest. It pins the Blood version and adds the `tui` and `verify` packages. |
+| `package.lock` | The exact versions of the packages. |
 | `wrangler.jsonc` | The Cloudflare Workers settings for the site. |
 
 The runner copies one exercise at a time into `.bloodlings/current/`, then runs `blood test`.

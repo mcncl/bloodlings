@@ -1,0 +1,6 @@
+Step 1. The opposite of `g.going` is `-g.going.x` and `-g.going.y`. If `x` or `y` is different,
+        set `g.turn = Cell { x, y }`.
+Step 2. First decide how much of the trail stays: all of it if the drop eats, or all but the last cell.
+        `g.body.slice(0, kept)` copies that part. The drop crashes if `!head.on_board()`,
+        or if that part `.contains(head)`. Then set `g.body = [head]`, and push each cell of the part.
+Step 3. Use `match len - place { 1 => "░░", .. }`, and `_` for every other cell.

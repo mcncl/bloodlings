@@ -15,7 +15,7 @@ usage: ./bloodlings [command]
   check          Check each exercise, solution, hint and curriculum row. CI runs this.
   help           Show this help.
 
-Set BLOODLINGS_ENGINE=vm to run tests without Clang. Ten exercises need Clang.
+Set BLOODLINGS_ENGINE=vm to run tests without Clang. Eleven exercises need Clang.
 """
 
 // The result of `blood test` on one file.
@@ -337,7 +337,7 @@ fn run(args: Vec<str>) -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Env, s
         std.sys.Stdio.eprintln("bloodlings: run this from the Bloodlings folder.")
         return 2
     }
-    // Download the test dependencies in package.lock. This is fast when they are already present.
+    // Download the packages in package.lock. This is fast when they are already present.
     let fetched = blood(root, ["pkg", "fetch"])?
     if !succeeded(fetched) {
         std.sys.Stdio.eprintln("${fetched.stdout}${fetched.stderr}")
