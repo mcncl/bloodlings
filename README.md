@@ -1,4 +1,10 @@
+<div align="center">
+
+<img src="assets/bloodlings.png" alt="A red blood drop reading a book" width="200">
+
 # Bloodlings
+
+</div>
 
 Bloodlings teaches you to read and write [Blood](https://github.com/anomalyco/blood) by fixing small broken programs.
 It follows the model of [Ziglings](https://codeberg.org/ziglings/exercises) and [Rustlings](https://github.com/rust-lang/rustlings).
@@ -239,6 +245,7 @@ The course has 60 exercises in nine sections.
 | `hints/` | One hint for each exercise. |
 | `bloodlings` | A short launcher. It runs `blood run runner/main.blood`. |
 | `runner/` | The runner, written in Blood, with its own `package.blood` and tests. |
+| `assets/` | The Bloodlings logo. |
 | `package.blood` | The package manifest. It pins the Blood version and adds the `verify` test package. |
 | `package.lock` | The exact version of `verify`. |
 
