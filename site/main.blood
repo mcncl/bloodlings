@@ -5,6 +5,9 @@ namespace site
 
 const GITHUB: str = "https://github.com/mcncl/bloodlings"
 
+// The Run button works on exercises 01 to 11. server/main.blood has the same limit.
+const LAST_RUN_EXERCISE: u64 = 11
+
 // One exercise, split into its parts.
 struct Lesson { name: str, number: str, title: str, about: str, code: str }
 
@@ -240,7 +243,7 @@ $cards</ul>
 """)
 }
 
-fn lesson_page(lesson: Lesson, section: str, failure: str, hint: str, prev: str, next: str) -> str {
+fn lesson_page(lesson: Lesson, section: str, failure: str, hint: str, prev: str, next: str, can_run: bool) -> str {
     let nav = ""
     if prev != "" {
         nav.push("<a href=\"../$prev/\">← $prev</a>")
@@ -249,6 +252,8 @@ fn lesson_page(lesson: Lesson, section: str, failure: str, hint: str, prev: str,
     if next != "" {
         nav.push("<a href=\"../$next/\">$next →</a>")
     }
+    let run = if can_run { " data-run=\"/run/${lesson.name}\"" } else { "" }
+    let check = if can_run { "Press Run below the editor. To check it on your computer," } else { "Try your fix in the editor. Then" }
     page("${lesson.title} · Bloodlings", "../../", """
 <p class="crumb">${html_escape(section)}</p>
 <h1>${html_escape(lesson.title)}</h1>
@@ -256,12 +261,12 @@ fn lesson_page(lesson: Lesson, section: str, failure: str, hint: str, prev: str,
 ${markdown(lesson.about)}
 </div>
 <h2>The exercise</h2>
-<pre class="code" data-lesson="${lesson.name}"><code>${highlight(lesson.code)}</code></pre>
+<pre class="code" data-lesson="${lesson.name}"$run><code>${highlight(lesson.code)}</code></pre>
 <h2>The failure</h2>
 <p>Blood prints this before you fix the exercise. The line numbers are for the <a href="$GITHUB/blob/main/exercises/${lesson.name}.blood">full file</a>, which starts with the explanation above.</p>
 <pre class="failure">${html_escape(failure)}</pre>
 <h2>Check your fix</h2>
-<p>Try your fix in the editor. Then copy it into <code>exercises/${lesson.name}.blood</code> and run <code>./bloodlings run ${lesson.number}</code>.
+<p>$check copy it into <code>exercises/${lesson.name}.blood</code> and run <code>./bloodlings run ${lesson.number}</code>.
 You must <a href="../../install/">install Blood and the course</a> first.</p>
 <details class="hint"><summary>Show the hint</summary>
 <pre>${html_escape(hint)}</pre>
@@ -309,7 +314,7 @@ fn failure_of(root: str, name: str) -> Option<str> needs { std.sys.Process, std.
 }
 
 // Write the pages and return the number of lessons. `.None` if an exercise gives no failure to show.
-fn build(root: str) -> Option<u64> needs { std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
+fn build(root: str) -> Option<u64> needs { std.sys.Fs, std.sys.Process, std.sys.Stdio, std.sys.Env } fails { std.sys.IoError, std.Malformed } {
     let dist = "$root/site/dist"
     if std.sys.Fs.exists(dist)? {
         std.sys.Fs.remove_tree(dist)?
@@ -327,6 +332,7 @@ fn build(root: str) -> Option<u64> needs { std.sys.Fs, std.sys.Process, std.sys.
 
     let rows = curriculum_rows(readme)
     let names = names_in("$root/exercises")?
+    let has_server = std.sys.Env.var("BLOODLINGS_RUN").is_some()
     let lessons: Vec<Lesson> = []
     for name in names {
         lessons.push(parse_lesson(name, std.sys.Fs.read_text("$root/exercises/$name.blood")?))
@@ -340,8 +346,10 @@ fn build(root: str) -> Option<u64> needs { std.sys.Fs, std.sys.Process, std.sys.
         let hint = std.sys.Fs.read_text("$root/hints/$name.txt")?
         let prev = if i > 0 { names[i - 1].clone() } else { "" }
         let next = if i + 1 < names.len() { names[i + 1].clone() } else { "" }
+        // The live site has no server for the Run button yet, so a build adds the button only on request.
+        let can_run = has_server && (std.num.parse_u64(lessons[i].number) ?? std.u64.MAX) <= LAST_RUN_EXERCISE
         std.sys.Fs.make_dir_all("$dist/lessons/$name")?
-        std.sys.write_text("$dist/lessons/$name/index.html", lesson_page(lessons[i], section_of(rows, name), failure, hint, prev, next))?
+        std.sys.write_text("$dist/lessons/$name/index.html", lesson_page(lessons[i], section_of(rows, name), failure, hint, prev, next, can_run))?
     }
     .Some(names.len())
 }

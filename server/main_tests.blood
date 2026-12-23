@@ -1,0 +1,17 @@
+namespace server
+
+fn printed(code: u8, text: str) -> std.sys.Output {
+    std.sys.Output { status: .Code { code }, stdout: text.clone(), stderr: "" }
+}
+
+test "a pass needs exit code 0 and Blood's count" {
+    let pass = verdict(printed(0, "ok listed=0 picked=1 executed=1 passed=1 failed=0\n"))
+    assert (pass ?? RunResult { passed: false, output: "" }).passed
+    let failure = verdict(printed(1, "query-v2 test\n1 != 2\nlisted=0 picked=1 executed=1 passed=0 failed=1\n"))
+    assert failure is .Some(r) && !r.passed && r.output == "1 != 2"
+}
+
+test "a sandbox error is not a verdict on the learner's code" {
+    assert verdict(printed(1, "bwrap: Can't find source path\n")).is_none()
+    assert verdict(printed(0, "")).is_none()
+}

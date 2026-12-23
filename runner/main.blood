@@ -316,7 +316,7 @@ fn check(root: str) -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.
         }
     }
     let course_pin = toolchain_pin(std.sys.Fs.read_text("$root/package.blood")?)
-    for manifest in ["runner/package.blood", "site/package.blood"] {
+    for manifest in ["runner/package.blood", "site/package.blood", "server/package.blood"] {
         let pin = toolchain_pin(std.sys.Fs.read_text("$root/$manifest")?)
         if pin != course_pin {
             say("✗ package.blood pins $course_pin, but $manifest pins $pin")?

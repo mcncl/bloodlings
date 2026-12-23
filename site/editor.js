@@ -2,6 +2,8 @@
 // Blood does the work: site/web.blood, compiled to bloodlings.wasm, highlights the code and finds the changes.
 // The page still shows the code without JavaScript or WebAssembly.
 
+import { markDone } from "./progress.js";
+
 const pre = document.querySelector("pre.code[data-lesson]");
 if (pre) start(pre).catch((e) => console.warn("bloodlings: the editor did not start", e));
 
@@ -73,12 +75,67 @@ async function start(pre) {
   changes.className = "changes";
   changes.innerHTML = `<summary>My changes</summary><pre class="diff"></pre>`;
   tools.after(changes);
+  if (pre.dataset.run) addRun(pre.dataset.run);
   const diff = changes.querySelector("pre");
 
   const status = tools.querySelector(".status");
   function say(text) {
     status.textContent = text;
     setTimeout(() => { if (status.textContent === text) status.textContent = ""; }, 2500);
+  }
+
+  // The Run button. The server in server/main.blood tests the code.
+  function addRun(url) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "run";
+    button.textContent = "Run";
+    tools.prepend(button);
+    const result = document.createElement("div");
+    result.className = "result";
+    result.setAttribute("role", "status");
+    tools.after(result);
+
+    function show(state, title, output = "") {
+      result.dataset.state = state;
+      result.innerHTML = "<strong></strong>";
+      result.firstChild.textContent = title;
+      if (!output) return;
+      const text = document.createElement("pre");
+      text.className = "failure";
+      text.textContent = output;
+      result.append(text);
+    }
+
+    async function run() {
+      if (button.disabled) return;
+      button.disabled = true;
+      show("running", "Running…");
+      const code = area.value;
+      try {
+        const answer = await fetch(url, { method: "POST", body: code });
+        if (!answer.ok) throw new Error(await answer.text());
+        const { passed, output } = await answer.json();
+        if (passed) {
+          show("passed", "✓ It passes. This lesson is done.");
+          markDone(lesson);
+        } else {
+          show("failed", "✗ It does not pass yet. Line 1 is the first line in the editor.", output);
+        }
+      } catch (e) {
+        console.warn("bloodlings: the run failed", e);
+        show("error", "The check did not run. Your code is safe. Try again in a moment.");
+      }
+      // An old result must not describe new code.
+      if (area.value !== code) result.replaceChildren();
+      button.disabled = false;
+    }
+
+    button.addEventListener("click", run);
+    area.addEventListener("input", () => { if (!button.disabled) result.replaceChildren(); });
+    area.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); }
+    });
   }
 
   function render() {
@@ -114,7 +171,7 @@ async function start(pre) {
       say(`Copied. Paste it into exercises/${lesson}.blood.`);
     } else if (action === "reset" && area.value !== original) {
       area.value = original;
-      render();
+      area.dispatchEvent(new Event("input"));
       say("Back to the exercise as shipped.");
     }
   });

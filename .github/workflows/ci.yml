@@ -54,3 +54,11 @@ jobs:
           blood pkg fetch
           blood test
           blood run
+
+      - name: Test the Run button's server
+        if: matrix.toolchain == 'pinned'
+        working-directory: server
+        run: |
+          blood pkg fetch
+          blood check
+          blood test

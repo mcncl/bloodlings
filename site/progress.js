@@ -1,10 +1,15 @@
 // The learner's progress. It stays in this browser, in localStorage.
-// The site cannot run the exercises, so the learner marks each lesson as done.
+// The learner marks a lesson as done. The Run button in site/editor.js also does, when the code passes.
 // site/editor.js saves changed code under `bloodlings:NAME`. That marks a lesson as started.
 
 const doneKey = (name) => `bloodlings:done:${name}`;
 const isDone = (name) => localStorage.getItem(doneKey(name)) !== null;
 const isStarted = (name) => localStorage.getItem(`bloodlings:${name}`) !== null;
+
+export function markDone(name) {
+  localStorage.setItem(doneKey(name), "1");
+  render();
+}
 
 function render() {
   for (const card of document.querySelectorAll(".card[data-lesson]")) {
@@ -46,7 +51,7 @@ function render() {
 document.querySelector("button[data-done]")?.addEventListener("click", (e) => {
   const name = e.currentTarget.dataset.done;
   if (isDone(name)) localStorage.removeItem(doneKey(name));
-  else localStorage.setItem(doneKey(name), "1");
+  else return markDone(name);
   render();
 });
 

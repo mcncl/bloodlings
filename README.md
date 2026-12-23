@@ -246,6 +246,7 @@ The course has 60 exercises in nine sections.
 | `bloodlings` | A short launcher. It runs `blood run runner/main.blood`. |
 | `runner/` | The runner, written in Blood, with its own `package.blood` and tests. |
 | `site/` | The [bloodlings.dev](https://bloodlings.dev) site generator, written in Blood. Its lesson editor is Blood compiled to WebAssembly. |
+| `server/` | A prototype of the server behind the Run button, written in Blood. The live site does not use it yet. |
 | `assets/` | The Bloodlings logo. |
 | `package.blood` | The package manifest. It pins the Blood version and adds the `verify` test package. |
 | `package.lock` | The exact version of `verify`. |
@@ -278,7 +279,7 @@ Write comments, hints and documentation in [ASD-STE100](https://www.asd-ste100.o
 ## Change the Blood version
 
 1. Change `toolchain` in `package.blood`.
-2. Make the same change in `runner/package.blood` and `site/package.blood`.
+2. Make the same change in `runner/package.blood`, `site/package.blood` and `server/package.blood`.
 3. Run `./bloodlings check`.
 4. Fix each exercise or solution that the check reports.
 
@@ -304,6 +305,32 @@ blood run
 Each push to `main` builds the site and deploys it to Cloudflare Workers.
 The deploy needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
 `wrangler.jsonc` holds the Cloudflare settings.
+
+## Try the Run button
+
+The Run button is a prototype. It tests a learner's code on exercises 01 to 11 from the lesson page.
+The server in `server/` is a Blood program. It runs each submission on Blood's interpreter, in a [Bubblewrap](https://github.com/containers/bubblewrap) sandbox with no network and no access to your files.
+
+> [!WARNING]
+> Do not put this server on the public internet yet. It has no rate limit and checks one submission at a time.
+
+You need Linux and Bubblewrap 0.11 or later. On Debian and Ubuntu, install the `bubblewrap` package.
+
+1. Build the site with the button:
+
+   ```zsh
+   cd site && blood pkg fetch && BLOODLINGS_RUN=1 blood run
+   ```
+
+2. Start the server:
+
+   ```zsh
+   cd ../server && blood pkg fetch && blood run
+   ```
+
+3. Open `http://localhost:8080/lessons/01_hello/`.
+
+Without `BLOODLINGS_RUN`, the build leaves the button out.
 
 ## Licence
 
