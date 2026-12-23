@@ -1,0 +1,10 @@
+// Cloudflare Workers settings for bloodlings.dev. The Worker serves only static files.
+// `cd site && blood run` builds them into site/dist/. .github/workflows/deploy.yml deploys them.
+{
+  "name": "bloodlings",
+  "compatibility_date": "2026-12-23",
+  "assets": {
+    "directory": "./site/dist",
+    "not_found_handling": "404-page"
+  }
+}

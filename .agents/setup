@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Prepares an Amp orb for Bloodlings: Clang 16 or later, and the Blood version that package.blood pins.
+# Prepares an Amp orb for Bloodlings: Clang 16 or later with lld, and the Blood version that package.blood pins.
+# lld gives ld.lld for the exercises and wasm-ld for the site's lesson editor.
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 cd "$(dirname "$0")/.."
@@ -9,7 +10,7 @@ step() { echo "==> $1 ($(date +%T))"; }
 clang_major() { "${1:-clang}" --version 2>/dev/null | sed -n 's/.*clang version \([0-9]*\).*/\1/p' | head -1; }
 
 step "Clang"
-if [ "$(clang_major)" -ge 16 ] 2>/dev/null && command -v ld.lld >/dev/null; then
+if [ "$(clang_major)" -ge 16 ] 2>/dev/null && command -v ld.lld >/dev/null && command -v wasm-ld >/dev/null; then
     echo "clang $(clang_major) is installed"
 else
     sudo -E apt-get update -q
@@ -22,6 +23,7 @@ else
         sudo -E apt-get install -y -q "clang-$version" "lld-$version"
         sudo ln -sfn "/usr/bin/clang-$version" /usr/local/bin/clang
         sudo ln -sfn "/usr/bin/ld.lld-$version" /usr/local/bin/ld.lld
+        sudo ln -sfn "/usr/bin/wasm-ld-$version" /usr/local/bin/wasm-ld
     fi
     echo "clang $(clang_major) is installed"
 fi

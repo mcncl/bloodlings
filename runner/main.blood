@@ -316,10 +316,12 @@ fn check(root: str) -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.
         }
     }
     let course_pin = toolchain_pin(std.sys.Fs.read_text("$root/package.blood")?)
-    let runner_pin = toolchain_pin(std.sys.Fs.read_text("$root/runner/package.blood")?)
-    if course_pin != runner_pin {
-        say("✗ package.blood pins $course_pin, but runner/package.blood pins $runner_pin")?
-        problems += 1
+    for manifest in ["runner/package.blood", "site/package.blood"] {
+        let pin = toolchain_pin(std.sys.Fs.read_text("$root/$manifest")?)
+        if pin != course_pin {
+            say("✗ package.blood pins $course_pin, but $manifest pins $pin")?
+            problems += 1
+        }
     }
     std.sys.Fs.remove_tree("$root/.bloodlings/current")?
     if problems > 0 {

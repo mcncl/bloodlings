@@ -245,9 +245,11 @@ The course has 60 exercises in nine sections.
 | `hints/` | One hint for each exercise. |
 | `bloodlings` | A short launcher. It runs `blood run runner/main.blood`. |
 | `runner/` | The runner, written in Blood, with its own `package.blood` and tests. |
+| `site/` | The [bloodlings.dev](https://bloodlings.dev) site generator, written in Blood. Its lesson editor is Blood compiled to WebAssembly. |
 | `assets/` | The Bloodlings logo. |
 | `package.blood` | The package manifest. It pins the Blood version and adds the `verify` test package. |
 | `package.lock` | The exact version of `verify`. |
+| `wrangler.jsonc` | The Cloudflare Workers settings for the site. |
 
 The runner copies one exercise at a time into `.bloodlings/current/`, then runs `blood test`.
 `blood run` checks the runner's build each time, so each command takes about 2 seconds to start.
@@ -276,9 +278,27 @@ Write comments, hints and documentation in [ASD-STE100](https://www.asd-ste100.o
 ## Change the Blood version
 
 1. Change `toolchain` in `package.blood`.
-2. Make the same change in `runner/package.blood`.
+2. Make the same change in `runner/package.blood` and `site/package.blood`.
 3. Run `./bloodlings check`.
 4. Fix each exercise or solution that the check reports.
 
 CI runs the same check on each push and pull request.
 Each week, CI also runs the check on the latest Blood release, so that a new release that breaks an exercise shows quickly.
+
+## Build the site
+
+The site at [bloodlings.dev](https://bloodlings.dev) comes from this repository.
+A Blood program in `site/` turns the README, the exercises and the hints into HTML.
+The lesson editor is `site/web.blood`, compiled to WebAssembly. It highlights the learner's code and shows the learner's changes.
+
+You need `wasm-ld` to link the editor. On Debian and Ubuntu, the `lld` package supplies it.
+
+```zsh
+cd site
+blood run
+```
+
+The command writes the site to `site/dist/`.
+Each push to `main` builds the site and deploys it to Cloudflare Workers.
+The deploy needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
+`wrangler.jsonc` holds the Cloudflare settings.

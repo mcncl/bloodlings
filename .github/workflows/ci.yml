@@ -42,3 +42,8 @@ jobs:
         env:
           BLOOD_TOOLCHAIN: ${{ matrix.toolchain == 'latest' && 'local' || '' }}
         run: ./bloodlings check
+
+      - name: Build the site
+        if: matrix.toolchain == 'pinned'
+        working-directory: site
+        run: blood run

@@ -1,0 +1,53 @@
+// The browser half of the site. The build compiles these functions to site/dist/bloodlings.wasm.
+// The lesson editor in site/editor.js calls them while the learner types.
+// Each function writes its answer into `out` and returns the answer's length in bytes.
+// If `out` is too small, the function writes nothing and the caller tries again with a bigger buffer.
+namespace site
+
+// Copy `text` into `out`, if it fits, and return its length.
+fn answer(text: str, mut out: [u8]) -> u64 {
+    let n = text.len()
+    if n <= out.len() {
+        for i in 0..n {
+            out[i] = text.byte(i)
+        }
+    }
+    n
+}
+
+// The learner's code as highlighted HTML. The build uses the same `highlight` function.
+@export("bl_highlight")
+pub fn web_highlight(src: [u8], mut out: [u8]) -> u64 {
+    let text = std.text.from_utf8_slice(src) ?? ""
+    answer(highlight(text), mut out)
+}
+
+// The learner's changes to the exercise, as a unified diff in HTML. It is empty when nothing changed.
+@export("bl_changes")
+pub fn web_changes(original: [u8], edited: [u8], mut out: [u8]) -> u64 {
+    let patch = diff.format_unified(original, edited, "exercise", "yours", 2)
+    let text = std.text.from_utf8_slice(patch.view_of()) ?? ""
+    let html = ""
+    for line in text.lines() {
+        let class = if line.starts_with("+++") || line.starts_with("---") {
+            "file"
+        } else if line.starts_with("@@") {
+            "hunk"
+        } else if line.starts_with("+") {
+            "add"
+        } else if line.starts_with("-") {
+            "del"
+        } else {
+            ""
+        }
+        if class == "" {
+            html.push("<span>${html_escape(line)}</span>\n")
+        } else {
+            html.push("<span class=\"$class\">${html_escape(line)}</span>\n")
+        }
+    }
+    answer(html, mut out)
+}
+
+@export("bl_root")
+pub fn web_root() -> u8 { 0 }

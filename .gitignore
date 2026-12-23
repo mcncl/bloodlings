@@ -1,3 +1,5 @@
 .blood/
 .bloodlings/
 .amp/portals/*
+site/dist/
+.wrangler/
