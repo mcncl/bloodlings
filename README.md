@@ -270,7 +270,8 @@ blood pkg add tui
 ```
 
 Some packages need permissions, for example to use the network. Then `blood pkg add` changes nothing and prints the lines to add to `package.blood`.
-Add them, then run `blood pkg lock`. `blood guide packages` lists every package.
+Add them, then run `blood pkg lock`. A `tui` project also needs the line `ffi: Ffi {}`, which the command does not print.
+`blood guide packages` lists every package.
 
 ## How the repository works
 
