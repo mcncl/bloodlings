@@ -315,6 +315,9 @@ Write comments, hints and documentation in [ASD-STE100](https://www.asd-ste100.o
 
 ## Change the Blood version
 
+Each week, the `Update Blood` workflow opens a pull request when there is a new Blood release.
+To change the version by hand:
+
 1. Change `toolchain` in `package.blood`.
 2. Make the same change in `runner/package.blood` and `site/package.blood`.
 3. Run `./bloodlings check`.
