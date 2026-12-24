@@ -3,9 +3,9 @@
 // This tool keeps a list in `todo.json`, so the list is still there the next time.
 // When the tests pass, use it:
 //
-//     blood run exercises/62_todo.blood -- add Feed the mascot
-//     blood run exercises/62_todo.blood -- done 1
-//     blood run exercises/62_todo.blood
+//     blood run exercises/65_todo.blood -- add Feed the mascot
+//     blood run exercises/65_todo.blood -- done 1
+//     blood run exercises/65_todo.blood
 //
 // Exercises 25, 31, 40 and 58 show the parts that you need.
 //

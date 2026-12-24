@@ -3,7 +3,7 @@
 // Every programming language starts by reading text and finding its structure. So does this tool.
 // When the tests pass, type sums into it. Press Ctrl-D to leave:
 //
-//     blood run exercises/64_calculator.blood
+//     blood run exercises/67_calculator.blood
 //     > (1 + 2) * 3
 //     9.0
 //

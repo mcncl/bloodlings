@@ -15,7 +15,7 @@ usage: ./bloodlings [command]
   check          Check each exercise, solution, hint and curriculum row. CI runs this.
   help           Show this help.
 
-Set BLOODLINGS_ENGINE=vm to run tests without Clang. Eleven exercises need Clang.
+Set BLOODLINGS_ENGINE=vm to run tests without Clang. Eight exercises need Clang.
 """
 
 // The result of `blood test` on one file.

@@ -3,8 +3,8 @@
 // In this section you build whole programs. Each file has a `main`, so it is a real tool.
 // The tests guide you through the numbered steps. When they pass, run the tool:
 //
-//     blood run exercises/61_search.blood -- needs exercises
-//     blood run exercises/61_search.blood -- -i BLOOD README.md
+//     blood run exercises/64_search.blood -- needs exercises
+//     blood run exercises/64_search.blood -- -i BLOOD README.md
 //
 // It prints each line that contains a text, from one file or from a whole folder.
 // Exercises 09, 40 and 59 show the parts that you need.
