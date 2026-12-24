@@ -1,0 +1,27 @@
+# .buildkite/upload.sh sets CI_IMAGE and uploads this file.
+image: "${CI_IMAGE}"
+
+agents:
+  queue: linux-medium
+
+steps:
+  - label: ":drop_of_blood: Exercises"
+    key: exercises
+    timeout_in_minutes: 20
+    command: |
+      echo "--- Test the runner"
+      (cd runner && blood test)
+      echo "+++ Check exercises"
+      ./bloodlings check
+
+  - label: ":globe_with_meridians: Site"
+    key: site
+    timeout_in_minutes: 20
+    command: |
+      cd site
+      echo "--- Fetch packages"
+      blood pkg fetch
+      echo "--- Test the site"
+      blood test
+      echo "+++ Build the site"
+      blood run
