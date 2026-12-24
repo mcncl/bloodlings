@@ -49,3 +49,21 @@ test "curriculum reads only the numbered rows of the curriculum tables" {
 """
     assert curriculum(readme) == ["01_hello", "17_match_guards"]
 }
+
+test "fingerprint changes when an exercise is renamed" {
+    provide { std.sys.MemFs } {
+        let before_dir = "before"
+        let after_dir = "after"
+
+        std.sys.Fs.make_dir_all(before_dir)?
+        std.sys.Fs.make_dir_all(after_dir)?
+
+        std.sys.write_text("$before_dir/01_hello.blood", "fn main() {}\\n")?
+        std.sys.write_text("$after_dir/01_greeting.blood", "fn main() {}\\n")?
+
+        let before = fingerprint_dir(before_dir)?
+        let after = fingerprint_dir(after_dir)?
+
+        assert before != after
+    }
+}
