@@ -3,7 +3,7 @@ name: Update Blood
 # Dependabot cannot read package.blood, so this workflow opens the pull request for a new Blood release.
 on:
   schedule:
-    - cron: "0 7 * * 1"
+    - cron: "0 7 * * *"
   workflow_dispatch:
 
 permissions:

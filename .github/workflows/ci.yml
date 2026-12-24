@@ -4,8 +4,8 @@ on:
   push:
   pull_request:
   schedule:
-    # Each Monday, check the exercises on the latest Blood release.
-    - cron: "0 6 * * 1"
+    # Each day, check the exercises on the latest Blood release.
+    - cron: "0 6 * * *"
   workflow_dispatch:
 
 jobs:
