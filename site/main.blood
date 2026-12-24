@@ -171,7 +171,7 @@ fn page(title: str, path: str, prefix: str, body: str) -> str {
 <main>
 $body
 </main>
-<footer>Bloodlings teaches <a href="https://github.com/anomalyco/blood">Blood</a>, a pre-alpha language. Exercises are checked against Blood 0.0.19.
+<footer>Bloodlings teaches <a href="https://github.com/anomalyco/blood">Blood</a>, a pre-alpha language. Exercises are checked against Blood 0.0.21.
 A Blood program builds this site, and Blood compiled to WebAssembly runs the lesson editor.</footer>
 </body>
 </html>
@@ -196,7 +196,7 @@ fn home_page(lessons: Vec<Lesson>, sample: str) -> str {
 <p class="actions">${continue_link(lessons, "lessons/")} <a class="button quiet" href="lessons/">Browse the lessons</a></p>
 <p>You can read and edit the lessons here. To run your code, <a href="install/">install Blood and the course</a>.</p>
 </section>
-<p class="note"><strong>Blood is pre-alpha.</strong> Its syntax can change in a later version. This course pins Blood 0.0.19.</p>
+<p class="note"><strong>Blood is pre-alpha.</strong> Its syntax can change in a later version. This course pins Blood 0.0.21.</p>
 <h2>Why learn Blood?</h2>
 <p>You may never need to. The idea is that agents write Blood and you never look at the code.
 Kit Langton, who created it, says that making a human write code in 2026 would be <a href="https://ratcast.fm/episodes/kit-langton?t=1924.86">"not very ergonomic"</a>.</p>
