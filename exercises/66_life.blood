@@ -8,8 +8,8 @@
 //
 // From those rules come shapes that blink, crawl and grow. When the tests pass, watch them:
 //
-//     blood run exercises/63_life.blood
-//     blood run exercises/63_life.blood -- 500
+//     blood run exercises/66_life.blood
+//     blood run exercises/66_life.blood -- 500
 //
 // The number is how many generations to show. Press Ctrl-C to stop.
 // Exercises 09, 12 and 17 show the parts that you need.

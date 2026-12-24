@@ -2,7 +2,7 @@
 //
 // This program answers real browsers. When the tests pass, start it:
 //
-//     blood run exercises/65_web_server.blood
+//     blood run exercises/68_web_server.blood
 //
 // Then open http://localhost:8080 in your browser. Press Ctrl-C to stop.
 //
