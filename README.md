@@ -13,7 +13,7 @@ Each exercise teaches one idea, and the last section has six projects to build. 
 An exercise does not compile, or its `test` block fails. You fix the code until `blood test` passes.
 
 > [!WARNING]
-> Blood is pre-alpha and changes a lot. This course pins Blood 0.0.19.
+> Blood is pre-alpha and changes a lot. This course pins Blood 0.0.21.
 > Syntax that you learn here can change in a later Blood version.
 
 ## Before you start
@@ -56,7 +56,7 @@ Do these steps one time. The commands work in Zsh and in Bash.
    blood --version
    ```
 
-   The command prints a version, for example `blood 0.0.19`.
+   The command prints a version, for example `blood 0.0.21`.
 
 You do not need to install the pinned version yourself.
 `package.blood` pins the compiler, and `blood` downloads that version when it first runs here.
@@ -314,6 +314,9 @@ Do not assume that Rust syntax works. Test every exercise with the real compiler
 Write comments, hints and documentation in [ASD-STE100](https://www.asd-ste100.org/) Simplified Technical English, with UK spelling.
 
 ## Change the Blood version
+
+Each week, the `Update Blood` workflow opens a pull request when there is a new Blood release.
+To change the version by hand:
 
 1. Change `toolchain` in `package.blood`.
 2. Make the same change in `runner/package.blood` and `site/package.blood`.
