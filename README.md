@@ -13,7 +13,7 @@ Each exercise teaches one idea, and the last section has six projects to build. 
 An exercise does not compile, or its `test` block fails. You fix the code until `blood test` passes.
 
 > [!WARNING]
-> Blood is pre-alpha and changes a lot. This course pins Blood 0.0.21.
+> Blood is pre-alpha and changes a lot. This course pins Blood 0.0.22.
 > Syntax that you learn here can change in a later Blood version.
 
 ## Before you start
@@ -56,7 +56,7 @@ Do these steps one time. The commands work in Zsh and in Bash.
    blood --version
    ```
 
-   The command prints a version, for example `blood 0.0.21`.
+   The command prints a version, for example `blood 0.0.22`.
 
 You do not need to install the pinned version yourself.
 `package.blood` pins the compiler, and `blood` downloads that version when it first runs here.
