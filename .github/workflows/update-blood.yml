@@ -1,0 +1,51 @@
+name: Update Blood
+
+# Dependabot cannot read package.blood, so this workflow opens the pull request for a new Blood release.
+on:
+  schedule:
+    - cron: "0 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    name: Update the Blood pin
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install Blood
+        run: |
+          curl -fsSLO https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh
+          sh install.sh
+          rm install.sh
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+
+      - name: Open a pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # `local` ignores the pin and reports the latest release, which the installer made the default.
+          new=$(BLOOD_TOOLCHAIN=local blood --version | awk '{print $2}')
+          old=$(sed -n 's/^ *toolchain: "\([0-9.]*\)".*/\1/p' package.blood)
+          branch="blood-$new"
+          if [ "$new" = "$old" ] || git ls-remote --exit-code --heads origin "$branch"; then
+            echo "::notice::There is no new Blood release to propose."
+            exit 0
+          fi
+          sed -i "s/${old//./\\.}/$new/g" package.blood runner/package.blood site/package.blood site/main.blood README.md
+          blood pkg update
+          (cd site && blood pkg update)
+          git switch -c "$branch"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Update Blood to $new"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" --title "Update Blood to $new" \
+            --body "Blood $new is available. CI checks the exercises on it. [Release notes](https://github.com/anomalyco/blood/releases/tag/v$new)."
+          # A push with the workflow token does not start CI, so start it here.
+          gh workflow run ci.yml --ref "$branch"
