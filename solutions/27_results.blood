@@ -1,4 +1,4 @@
-// Exercise 24: Results
+// Exercise 27: Results
 //
 // Sometimes you want to keep a failure as a value, for example to report it later.
 // `try call()` runs the call and gives a `Result<T, E>`:

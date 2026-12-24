@@ -1,0 +1,31 @@
+// Exercise 20: Maps
+//
+// A `Map<K, V>` keeps one value for each key. It is in the prelude, so you write `Map`, not `std.Map`.
+//
+//   - `Map.new<str, u64>()` makes an empty map.
+//   - `m.insert(key, value)` adds a key. If the key is already there, the new value replaces the old one.
+//   - `m.lookup(key)` gives `.Some(value)`, or `.None` if the key is not there.
+//   - `m.contains(key)` and `m.len()` tell you about the keys.
+//
+// The map keeps its own copy of each key, so give `insert` an owned `str`, for example `w.clone()`.
+//
+// The test fails because each count is 1. Make `count_words` add one to the old count.
+
+namespace maps
+
+fn count_words(words: Vec<str>) -> Map<str, u64> {
+    let counts = Map.new<str, u64>()
+    for w in words {
+        counts.insert(w.clone(), 1)
+    }
+    counts
+}
+
+test "count_words counts each word" {
+    let words: Vec<str> = ["the", "cat", "saw", "the", "dog"]
+    let counts = count_words(words)
+    assert counts.len() == 4
+    assert counts.lookup("the") is .Some(2)
+    assert counts.lookup("cat") is .Some(1)
+    assert counts.lookup("fish") is .None
+}

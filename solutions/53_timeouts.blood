@@ -1,4 +1,4 @@
-// Exercise 50: Timeouts
+// Exercise 53: Timeouts
 //
 // `with_timeout(d) { ... }` runs a block with a time limit.
 // If the block takes longer than `d`, Blood cancels it and fails with `std.tasks.Timeout`.

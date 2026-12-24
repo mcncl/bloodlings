@@ -1,4 +1,4 @@
-// Exercise 41: Debugging with dbg
+// Exercise 44: Debugging with dbg
 //
 // `dbg(expr)` prints the value of `expr` to standard error, with the file and line.
 // It then gives the same value back, so you can put it in the middle of an expression:

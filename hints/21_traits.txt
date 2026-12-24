@@ -1,0 +1,3 @@
+The error says that `Rect` has no impl of `Shape`.
+Copy the `impl Shape for Square` block, and change it for `Rect`.
+The area of a `Rect` is `r.width * r.height`.

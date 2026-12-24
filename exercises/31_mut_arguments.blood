@@ -1,4 +1,4 @@
-// Exercise 28: mut arguments
+// Exercise 31: mut arguments
 //
 // A `mut` parameter is an exclusive borrow. The function can change the caller's value:
 //

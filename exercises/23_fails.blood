@@ -1,4 +1,4 @@
-// Exercise 20: Failures
+// Exercise 23: Failures
 //
 // A Blood function that can fail lists its error types after the return type:
 //
@@ -7,7 +7,7 @@
 // `fail .Empty` stops the function with that error. Blood finds the type from the `fails` list.
 // An error type is usually an enum, and each variant is one kind of error.
 // A failure is not a trap. The caller can handle a failure, as the next exercises show.
-// In the test, `try check_name("")` gives `.Ok(value)` or `.Err(error)`. Exercise 24 explains `try`.
+// In the test, `try check_name("")` gives `.Ok(value)` or `.Err(error)`. Exercise 27 explains `try`.
 //
 // The test fails. Make `check_name` fail with `.Empty` for an empty name.
 

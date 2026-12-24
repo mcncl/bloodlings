@@ -1,4 +1,4 @@
-// Exercise 21: The ? operator
+// Exercise 24: The ? operator
 //
 // You cannot ignore a call that can fail. The compiler refuses it with `unhandled_failure`.
 // One way to handle the failure is to pass it to your caller with `?`:

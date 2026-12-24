@@ -1,4 +1,4 @@
-// Exercise 29: move arguments
+// Exercise 32: move arguments
 //
 // A `move` parameter takes ownership of the value: `fn wrap(move text: str) -> Label`.
 // The function can then keep the value, for example in a field of a struct that it returns.

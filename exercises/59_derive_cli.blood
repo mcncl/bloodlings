@@ -1,4 +1,4 @@
-// Exercise 56: @derive(cli.Command)
+// Exercise 59: @derive(cli.Command)
 //
 // `@derive(cli.Command)` turns a struct into a command-line parser.
 // Each field is an option. Its name gives the long flag, so `verbose: bool` reads `--verbose`.

@@ -1,4 +1,4 @@
-// Exercise 53: Parallel map
+// Exercise 56: Parallel map
 //
 // `std.tasks.par_map(items) { x => f(x) }` calls the closure for each item, on many threads.
 // It gives the results in the same order as the items.

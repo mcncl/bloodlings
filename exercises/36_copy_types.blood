@@ -1,4 +1,4 @@
-// Exercise 33: Copy types
+// Exercise 36: Copy types
 //
 // Numbers and `bool` are copied, not moved. A move leaves the old variable full.
 // Your own struct moves by default, even when it is small.

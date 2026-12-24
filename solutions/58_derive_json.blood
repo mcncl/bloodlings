@@ -1,4 +1,4 @@
-// Exercise 55: @derive(std.Json)
+// Exercise 58: @derive(std.Json)
 //
 // `@derive(std.Json)` writes the code to turn a type into JSON and back.
 //

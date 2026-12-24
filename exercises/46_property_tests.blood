@@ -1,4 +1,4 @@
-// Exercise 43: Property tests with verify
+// Exercise 46: Property tests with verify
 //
 // The `verify` package runs property tests with more control:
 //

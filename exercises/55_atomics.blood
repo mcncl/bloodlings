@@ -1,4 +1,4 @@
-// Exercise 52: Atomics
+// Exercise 55: Atomics
 //
 // Tasks can run at the same time on different threads.
 // Thus two tasks cannot change the same plain variable. The compiler refuses it with `worker_violation`.

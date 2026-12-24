@@ -1,4 +1,4 @@
-// Exercise 61: A search tool
+// Exercise 64: A search tool
 //
 // In this section you build whole programs. Each file has a `main`, so it is a real tool.
 // The tests guide you through the numbered steps. When they pass, run the tool:
@@ -7,7 +7,7 @@
 //     blood run exercises/61_search.blood -- -i BLOOD README.md
 //
 // It prints each line that contains a text, from one file or from a whole folder.
-// Exercises 09, 37 and 56 show the parts that you need.
+// Exercises 09, 40 and 59 show the parts that you need.
 //
 //   - `std.text.lower(s)` gives a copy of `s` in small letters.
 //   - `std.sys.Fs.list(dir)?` gives the entries of a folder. Each entry has a `name`.

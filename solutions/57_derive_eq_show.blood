@@ -1,10 +1,10 @@
-// Exercise 54: @derive(Eq, Show)
+// Exercise 57: @derive(Eq, Show)
 //
 // `@derive(...)` asks the compiler to write trait code for a type.
 //
 //   - `Eq` lets you compare two values with `==` and `!=`, field by field.
 //   - `Show` lets you put a value into a string, as in "${p}". It writes `Point { x: 1, y: 2 }`.
-//   - `Copy` makes a small type copy like a number, as in exercise 33.
+//   - `Copy` makes a small type copy like a number, as in exercise 36.
 //
 // Without `Eq`, the compiler refuses `==` on your type with `trait_impl`.
 // `==` on numbers and `str` works already, because the standard library derives it.

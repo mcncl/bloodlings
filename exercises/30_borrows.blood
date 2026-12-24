@@ -1,4 +1,4 @@
-// Exercise 27: Borrows
+// Exercise 30: Borrows
 //
 // A plain parameter, such as `s: str`, is a read borrow.
 // The function can read the value, but it cannot change it. The caller still owns the value.

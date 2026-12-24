@@ -1,4 +1,4 @@
-// Exercise 26: errdefer
+// Exercise 29: errdefer
 //
 // `errdefer action` runs `action` only if the block ends with a failure.
 // Use it to undo a step when a later step fails.

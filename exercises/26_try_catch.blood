@@ -1,4 +1,4 @@
-// Exercise 23: try and catch
+// Exercise 26: try and catch
 //
 // `try { ... } catch { ... }` runs a block and handles each failure in it with a different value:
 //

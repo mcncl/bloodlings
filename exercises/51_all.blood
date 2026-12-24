@@ -1,4 +1,4 @@
-// Exercise 48: all
+// Exercise 51: all
 //
 // `all { a, b }` runs each expression as a task, waits for all of them, and gives a tuple:
 //

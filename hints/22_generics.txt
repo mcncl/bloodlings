@@ -1,0 +1,2 @@
+Add a type parameter with the trait: `fn total_area<T: Shape>(..)`.
+Then change the parameter type to `Vec<T>`.

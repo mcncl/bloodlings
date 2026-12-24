@@ -1,4 +1,4 @@
-// Exercise 39: Wrapping layers
+// Exercise 42: Wrapping layers
 //
 // A layer can wrap another layer of the same service. It adds behaviour around the call:
 //

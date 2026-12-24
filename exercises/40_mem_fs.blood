@@ -1,4 +1,4 @@
-// Exercise 37: A file system in memory
+// Exercise 40: A file system in memory
 //
 // `std.sys.Fs` is the file system service. One service can have many layers:
 //

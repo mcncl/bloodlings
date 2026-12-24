@@ -1,0 +1,3 @@
+`insert` replaces the old value, so each word starts again at 1.
+Get the old count first: `let n = counts.lookup(w) ?? 0`.
+Then insert `n + 1`.

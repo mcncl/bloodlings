@@ -1,4 +1,4 @@
-// Exercise 34: Linear types
+// Exercise 37: Linear types
 //
 // Most values can go out of scope without use. Blood frees them for you.
 // A `linear` value must be used exactly once. You cannot ignore it or forget it.

@@ -1,4 +1,4 @@
-// Exercise 51: Channels
+// Exercise 54: Channels
 //
 // A channel carries values from one task to another, in order.
 //

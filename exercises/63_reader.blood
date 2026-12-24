@@ -1,4 +1,4 @@
-// Exercise 60: Reading binary data
+// Exercise 63: Reading binary data
 //
 // `std.bytes.Reader.new(d)` reads numbers from the start of `d`, one after another.
 // Each read gives an `Option`, which is `.None` when not enough bytes are left.

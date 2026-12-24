@@ -1,4 +1,4 @@
-// Exercise 59: UTF-8
+// Exercise 62: UTF-8
 //
 // A `str` always holds valid UTF-8. Bytes from a file or a network can be anything.
 // Two functions turn bytes into a `str`:

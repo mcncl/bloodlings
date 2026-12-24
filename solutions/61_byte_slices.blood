@@ -1,4 +1,4 @@
-// Exercise 58: Byte slices
+// Exercise 61: Byte slices
 //
 // `[u8]` is a borrowed view of bytes. A `str`, a `Vec<u8>` and `Bytes` all give one when needed.
 // `d[a..b]` is a slice from index a up to b, without b. `d[a..]` runs to the end.

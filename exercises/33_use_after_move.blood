@@ -1,4 +1,4 @@
-// Exercise 30: Use after move
+// Exercise 33: Use after move
 //
 // After `move x`, the variable `x` is empty. You cannot use it until you assign it again.
 // The compiler refuses a use of an empty variable with `use_after_move`.

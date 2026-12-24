@@ -1,4 +1,4 @@
-// Exercise 49: race
+// Exercise 52: race
 //
 // `race { a, b }` runs each expression as a task and gives the first result.
 // It then cancels the other tasks and waits for them to stop.

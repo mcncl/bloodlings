@@ -1,4 +1,4 @@
-// Exercise 62: A to-do list
+// Exercise 65: A to-do list
 //
 // This tool keeps a list in `todo.json`, so the list is still there the next time.
 // When the tests pass, use it:
@@ -7,7 +7,7 @@
 //     blood run exercises/62_todo.blood -- done 1
 //     blood run exercises/62_todo.blood
 //
-// Exercises 22, 28, 37 and 55 show the parts that you need.
+// Exercises 25, 31, 40 and 58 show the parts that you need.
 //
 //   - Step 1: Make `save` write the list as JSON, and make `load` read it.
 //     The first time, there is no file. Then `load` must give an empty list.

@@ -1,4 +1,4 @@
-// Exercise 40: Capture output in a test
+// Exercise 43: Capture output in a test
 //
 // `std.sys.Stdio` is the terminal service. Two of its operations are:
 //

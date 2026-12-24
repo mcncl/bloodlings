@@ -1,10 +1,10 @@
-// Exercise 66: Blood trail
+// Exercise 69: Blood trail
 //
 // This is the last exercise, and it is a game. You are a drop of blood, and you leave a trail.
 // Each drop that you pick up makes the trail longer. Do not hit the walls or your own trail.
 // When the tests pass, play it in your terminal:
 //
-//     ./bloodlings run 66
+//     ./bloodlings run 69
 //     blood run blood_trail.main
 //
 // The first command puts your code in the course package. Use it again after each change.
@@ -13,7 +13,7 @@
 //   - `draw` describes the whole screen. `tui` sends only the changes to the terminal.
 //   - `on_key` gets each key. A second task sends a `Tick` message for each move.
 //
-// Exercises 12, 17, 28, 47 and 51 show the parts that you need.
+// Exercises 12, 17, 31, 50 and 54 show the parts that you need.
 //
 //   - Step 1: Write `steer`. The drop can turn, but it cannot go straight back.
 //     Compare with `g.going`, the last move. Two fast keys can come before the next move.

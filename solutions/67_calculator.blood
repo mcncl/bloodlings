@@ -1,4 +1,4 @@
-// Exercise 64: A calculator
+// Exercise 67: A calculator
 //
 // Every programming language starts by reading text and finding its structure. So does this tool.
 // When the tests pass, type sums into it. Press Ctrl-D to leave:
@@ -14,7 +14,7 @@
 //   - `value` handles a number, a minus sign, or a sum in brackets.
 //
 // So `1 + 2 * 3` is a sum of `1` and the product `2 * 3`. That is why `*` goes before `+`.
-// Exercises 13, 14 and 20 show the parts that you need.
+// Exercises 13, 14 and 23 show the parts that you need.
 //
 //   - Step 1: Write `product`. It has the same shape as `sum`.
 //     Division by zero must fail with `.DivideByZero`.

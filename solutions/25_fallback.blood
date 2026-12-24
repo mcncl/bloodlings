@@ -1,4 +1,4 @@
-// Exercise 22: Fallback values with ??
+// Exercise 25: Fallback values with ??
 //
 // Sometimes a failure only means "use the usual value".
 // `call() ?? fallback` gives the result of `call()`, or `fallback` if the call fails.

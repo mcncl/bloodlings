@@ -1,4 +1,4 @@
-// Exercise 63: The Game of Life
+// Exercise 66: The Game of Life
 //
 // Each cell in a grid is alive or dead. Three rules make the next generation:
 //

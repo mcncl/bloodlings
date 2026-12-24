@@ -1,4 +1,4 @@
-// Exercise 47: Scoped tasks
+// Exercise 50: Scoped tasks
 //
 // `scope { ... }` holds tasks. It waits for all of its tasks before it ends.
 // `fork { expr }` starts a task that computes `expr`, and gives a `Task`.

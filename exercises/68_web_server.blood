@@ -1,4 +1,4 @@
-// Exercise 65: A web server
+// Exercise 68: A web server
 //
 // This program answers real browsers. When the tests pass, start it:
 //
@@ -12,7 +12,7 @@
 //
 // The server sends text back: a status line, some headers, an empty line, and then the body.
 // Each line in the head ends with "\r\n". `Content-Length` is the number of bytes in the body.
-// Exercises 15, 17, 48, 52 and 58 show the parts that you need.
+// Exercises 15, 17, 51, 55 and 61 show the parts that you need.
 //
 //   - Step 1: Write `parse_request`. A first line without exactly three parts gives `.None`.
 //   - Step 2: Finish the head in `encode`.

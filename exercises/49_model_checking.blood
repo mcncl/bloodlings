@@ -1,4 +1,4 @@
-// Exercise 46: Model checking
+// Exercise 49: Model checking
 //
 // A model describes a system as states and actions. `verify` then visits every reachable state.
 // Thus it finds rare bugs, such as a race between two workers, that random tests can miss.
