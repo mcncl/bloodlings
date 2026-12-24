@@ -1,0 +1,33 @@
+// Exercise 52: race
+//
+// `race { a, b }` runs each expression as a task and gives the first result.
+// It then cancels the other tasks and waits for them to stop.
+// Use it when any one answer is enough, for example from two copies of a server.
+// Each expression can be a block: `{ std.tasks.sleep(..)?; "done" }`.
+//
+// The test fails because `fastest` always waits for the primary server.
+// Use `race` so that the faster server answers.
+
+namespace race_
+
+fn primary() -> str needs { std.tasks.Tasks } fails { std.tasks.Cancelled } {
+    std.tasks.sleep(std.time.millis(40))?
+    "primary"
+}
+
+fn replica() -> str needs { std.tasks.Tasks } fails { std.tasks.Cancelled } {
+    std.tasks.sleep(std.time.millis(10))?
+    "replica"
+}
+
+fn fastest() -> str needs { std.tasks.Tasks } fails { std.tasks.Cancelled } {
+    race { primary()?, replica()? }
+}
+
+test "the faster server answers first" {
+    provide { std.tasks.Tasks.Deterministic, std.tasks.SimClock } {
+        let start = std.sys.Clock.now()
+        assert fastest()? == "replica"
+        assert (std.sys.Clock.now() - start) / 1_000_000 == 10
+    }
+}

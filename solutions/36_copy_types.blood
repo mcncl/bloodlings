@@ -1,0 +1,24 @@
+// Exercise 36: Copy types
+//
+// Numbers and `bool` are copied, not moved. A move leaves the old variable full.
+// Your own struct moves by default, even when it is small.
+// `@derive(Copy)` makes a type copy like a number.
+// Use it only for small types that own no heap data, such as a point or a colour.
+//
+// This file does not compile. Make `Point` a copy type. Do not change the test.
+
+namespace copy_types
+
+@derive(Copy)
+struct Point { x: i64, y: i64 }
+
+fn flip(move p: Point) -> Point {
+    Point { x: p.y, y: p.x }
+}
+
+test "flip makes a new point and keeps the old one" {
+    let p = Point { x: 1, y: 2 }
+    let q = flip(move p)
+    assert q.x == 2
+    assert p.x == 1
+}

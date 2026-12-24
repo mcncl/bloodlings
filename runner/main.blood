@@ -48,13 +48,28 @@ fn say(text: str) needs { std.sys.Stdio } fails { std.sys.IoError } {
     std.sys.Stdio.write_out("$text\n")?
 }
 
+// The environment of this process, without `BLOOD_TOOLCHAIN_ACTIVE`.
+// `blood run` sets that variable for the runner. A child `blood` that has it ignores the pin in
+// package.blood and runs as the `blood` on PATH, which can be a newer release than the pin.
+fn child_env() -> Vec<str> needs { std.sys.Env } {
+    let out: Vec<str> = []
+    for e in std.sys.Env.vars_bytes() {
+        let key = std.text.from_utf8_lossy(e.key.view_of())
+        if key != "BLOOD_TOOLCHAIN_ACTIVE" {
+            out.push("$key=${std.text.from_utf8_lossy(e.value.view_of())}")
+        }
+    }
+    out
+}
+
 // Run `blood` with `args` in `root`.
-fn blood(root: str, args: Vec<str>) -> std.sys.Output needs { std.sys.Process } fails { std.sys.IoError } {
+fn blood(root: str, args: Vec<str>) -> std.sys.Output needs { std.sys.Process, std.sys.Env } fails { std.sys.IoError } {
     let cmd = std.sys.command("blood")
     for a in args {
         std.sys.arg(mut cmd, a)
     }
     cmd.cwd = root.clone()
+    cmd.env = .Some(child_env())
     std.sys.Process.run_status(cmd)?
 }
 

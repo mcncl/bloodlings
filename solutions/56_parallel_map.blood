@@ -1,0 +1,25 @@
+// Exercise 56: Parallel map
+//
+// `std.tasks.par_map(items) { x => f(x) }` calls the closure for each item, on many threads.
+// It gives the results in the same order as the items.
+// It needs `std.tasks.Tasks`, like other task code.
+//
+// `std.tasks.PoolTasks` is the layer with real threads, one for each CPU core.
+// `std.tasks.Tasks.Deterministic` runs on one thread. It is for tests of task order.
+//
+// This file does not compile. Give the test a pool of threads.
+
+namespace parallel_map
+
+fn squares(xs: Vec<u64>) -> Vec<u64> needs { std.tasks.Tasks } {
+    std.tasks.par_map(xs) { x => x * x }
+}
+
+test "squares keeps the order of the items" {
+    provide { std.tasks.PoolTasks } {
+        let xs: Vec<u64> = [1, 2, 3, 4]
+        let ys = squares(xs)
+        assert ys.len() == 4
+        assert ys[3] == 16
+    }
+}

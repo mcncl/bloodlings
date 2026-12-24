@@ -1,0 +1,71 @@
+// Exercise 49: Model checking
+//
+// A model describes a system as states and actions. `verify` then visits every reachable state.
+// Thus it finds rare bugs, such as a race between two workers, that random tests can miss.
+// A model implements `verify.Model<State, Action>` with four functions:
+//
+//   - `init` gives the first states.
+//   - `actions` gives the actions to try in a state.
+//   - `step` gives the next state, or `.None` when the action cannot happen there.
+//   - `check` reports each rule that a state breaks.
+//
+// `sp.explore(..)` fails the test with the shortest path to a state that breaks a rule.
+//
+// Here two workers share a lock. A worker sees that the lock is free, then takes it.
+// The test fails: both workers get inside after 4 steps.
+// Fix `advance` so that a worker checks and takes the lock in one step.
+
+namespace model_checking
+
+// The phase of each worker: 0 = idle, 1 = saw the lock free, 2 = inside.
+@derive(Eq, Hash, Copy)
+struct Locks { a: u8, b: u8, locked: bool }
+
+@derive(Eq, Hash, Copy)
+enum Act { A, B }
+
+struct LockModel {}
+
+// The next phase of one worker, and the new state of the lock.
+fn advance(phase: u8, locked: bool) -> Option<(u8, bool)> {
+    match phase {
+        0 => if locked { .None } else { .Some((1u8, false)) },
+        1 => .Some((2u8, true)),
+        _ => .Some((0u8, false)),
+    }
+}
+
+impl verify.Model<Locks, Act> for LockModel {
+    fn init(_m: Self, mut out: Vec<Locks>) {
+        out.push(Locks { a: 0, b: 0, locked: false })
+    }
+
+    fn actions(_m: Self, _s: Locks, mut out: Vec<Act>) {
+        out.push(.A)
+        out.push(.B)
+    }
+
+    fn step(_m: Self, s: Locks, act: Act) -> Option<Locks> {
+        match act {
+            .A => {
+                let .Some((phase, locked)) = advance(s.a, s.locked) else { return .None }
+                .Some(Locks { a: phase, b: s.b, locked })
+            }
+            .B => {
+                let .Some((phase, locked)) = advance(s.b, s.locked) else { return .None }
+                .Some(Locks { a: s.a, b: phase, locked })
+            }
+        }
+    }
+
+    fn check(_m: Self, s: Locks, mut broken: Vec<verify.FailureId>) {
+        if s.a == 2 && s.b == 2 {
+            broken.push(verify.FailureId.invariant("lock", verify.FailureKind.Custom("both-inside")))
+        }
+    }
+}
+
+test "only one worker is inside at a time" {
+    let sp = verify.spec<LockModel, Locks, Act>(LockModel {})
+    let _ = sp.explore(.{ name: "lock" })
+}

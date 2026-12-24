@@ -112,7 +112,7 @@ If you do not have Clang, run the tests on Blood's interpreter:
 BLOODLINGS_ENGINE=vm ./bloodlings watch
 ```
 
-The interpreter cannot run exercises 35, 37, 40, 43, 46, 53, 56, 61, 62, 65 and 66. These exercises need Clang.
+The interpreter cannot run exercises 38, 40, 43, 46, 49, 56, 59, 64, 65, 68 and 69. These exercises need Clang.
 
 To start an exercise again, restore it from Git:
 
@@ -129,7 +129,7 @@ git restore exercises/07_interpolation.blood
 
 ## Curriculum
 
-The course has 66 exercises in ten sections.
+The course has 69 exercises in eleven sections.
 
 ### 1. Basics
 
@@ -138,7 +138,7 @@ The course has 66 exercises in ten sections.
 | 01 | `hello` | `namespace`, `fn`, `test` and `assert` |
 | 02 | `variables` | `let` is mutable; Blood has no `let mut` |
 | 03 | `integer_types` | Integer types and `untyped_literal` |
-| 04 | `conversions` | `.to_u64()` instead of `as` |
+| 04 | `conversions` | `.to_u64()` instead of `as`, and conversions that wrap |
 | 05 | `overflow` | Checked arithmetic and the `integer_overflow` trap |
 | 06 | `if_expressions` | `if` gives a value and needs `else` |
 | 07 | `interpolation` | `"$name"` and `"${expr}"` |
@@ -160,95 +160,103 @@ The course has 66 exercises in ten sections.
 | 18 | `tuples` | `(A, B)`, `.0` and `.1` |
 | 19 | `closures` | Inline closures such as `xs.filter { x => .. }` |
 
-### 3. Errors
+### 3. Maps, traits and generics
 
 | # | Exercise | You learn |
 | --- | --- | --- |
-| 20 | `fails` | `fails { E }` in a signature and `fail .Variant` |
-| 21 | `question_mark` | `?` passes a failure to the caller |
-| 22 | `fallback` | `??` gives a value when a call fails |
-| 23 | `try_catch` | `try { .. } catch { E { .. } => .. }` |
-| 24 | `results` | `try f()` keeps a failure as a `Result<T, E>` |
-| 25 | `defer` | `defer` runs cleanup on every exit |
-| 26 | `errdefer` | `errdefer` runs cleanup only on failure |
+| 20 | `maps` | `Map`, `insert` and `lookup` |
+| 21 | `traits` | Declare a `trait` and write an `impl` for a type |
+| 22 | `generics` | `fn f<T: Trait>(..)` works for each type with the trait |
 
-### 4. Ownership
+### 4. Errors
 
 | # | Exercise | You learn |
 | --- | --- | --- |
-| 27 | `borrows` | Parameters are read borrows |
-| 28 | `mut_arguments` | `mut x: T` and `f(mut x)` at the call |
-| 29 | `move_arguments` | `move x: T` keeps a value without a copy |
-| 30 | `use_after_move` | A moved variable is empty until you assign it again |
-| 31 | `clone` | `.clone()` makes a second owner |
-| 32 | `views` | A live view blocks changes to its source |
-| 33 | `copy_types` | `@derive(Copy)` for small values |
-| 34 | `linear_types` | A `linear` value must be used exactly once |
+| 23 | `fails` | `fails { E }` in a signature and `fail .Variant` |
+| 24 | `question_mark` | `?` passes a failure to the caller |
+| 25 | `fallback` | `??` gives a value when a call fails |
+| 26 | `try_catch` | `try { .. } catch { E { .. } => .. }` |
+| 27 | `results` | `try f()` keeps a failure as a `Result<T, E>` |
+| 28 | `defer` | `defer` runs cleanup on every exit |
+| 29 | `errdefer` | `errdefer` runs cleanup only on failure |
 
-### 5. Effects and services
-
-| # | Exercise | You learn |
-| --- | --- | --- |
-| 35 | `needs` | `needs { S }` names the services that a function uses |
-| 36 | `provide` | `provide { L } { .. }` chooses a layer, such as `std.sys.Clock.Fixed` |
-| 37 | `mem_fs` | Test file code with `std.sys.MemFs` |
-| 38 | `own_service` | Declare a `service` and write a `layer` |
-| 39 | `wrapping_layers` | A layer that calls the layer below it |
-| 40 | `capture_output` | `std.sys.Stdio.Capture` in tests |
-
-### 6. Testing
+### 5. Ownership
 
 | # | Exercise | You learn |
 | --- | --- | --- |
-| 41 | `debugging` | `dbg(..)` shows a value and gives it back |
-| 42 | `seeded_tests` | `(seed: u64, mut random: std.Tape)` and shrinking |
-| 43 | `property_tests` | `verify.property` from the `verify` package |
-| 44 | `contracts` | `requires` and `ensures` |
-| 45 | `refined_types` | `type Percent = u64 where self <= 100` |
-| 46 | `model_checking` | A `verify` model that checks every reachable state |
+| 30 | `borrows` | Parameters are read borrows |
+| 31 | `mut_arguments` | `mut x: T` and `f(mut x)` at the call |
+| 32 | `move_arguments` | `move x: T` keeps a value without a copy |
+| 33 | `use_after_move` | A moved variable is empty until you assign it again |
+| 34 | `clone` | `.clone()` makes a second owner |
+| 35 | `views` | A live view blocks changes to its source |
+| 36 | `copy_types` | `@derive(Copy)` for small values |
+| 37 | `linear_types` | A `linear` value must be used exactly once |
 
-### 7. Concurrency
-
-| # | Exercise | You learn |
-| --- | --- | --- |
-| 47 | `scoped_tasks` | `scope`, `fork` and `Task.join_ok` |
-| 48 | `all` | `all { .. }` runs tasks at the same time and waits for each result |
-| 49 | `race` | `race { .. }` keeps the first result and cancels the rest |
-| 50 | `timeouts` | `with_timeout(..)` and `std.tasks.Timeout` |
-| 51 | `channels` | `std.sync.Channel` between tasks |
-| 52 | `atomics` | `std.sync.Atomic` for a shared counter |
-| 53 | `parallel_map` | `std.tasks.par_map` with `std.tasks.PoolTasks` |
-
-### 8. @derive
+### 6. Effects and services
 
 | # | Exercise | You learn |
 | --- | --- | --- |
-| 54 | `derive_eq_show` | `@derive(Eq, Show)` for `==` and `"${x}"` |
-| 55 | `derive_json` | `@derive(std.Json)` and `@std.Json(rename: ..)` |
-| 56 | `derive_cli` | `@derive(cli.Command)` for a command-line parser |
+| 38 | `needs` | `needs { S }` names the services that a function uses |
+| 39 | `provide` | `provide { L } { .. }` chooses a layer, such as `std.sys.Clock.Fixed` |
+| 40 | `mem_fs` | Test file code with `std.sys.MemFs` |
+| 41 | `own_service` | Declare a `service` and write a `layer` |
+| 42 | `wrapping_layers` | A layer that calls the layer below it |
+| 43 | `capture_output` | `std.sys.Stdio.Capture` in tests |
 
-### 9. Bytes
+### 7. Testing
 
 | # | Exercise | You learn |
 | --- | --- | --- |
-| 57 | `bytes_buffer` | `std.bytes.Bytes`: decimal text and raw bytes |
-| 58 | `byte_slices` | `[u8]` views, `d[a..b]` and `find_byte` |
-| 59 | `utf8` | `from_utf8_slice` and `from_utf8_lossy` |
-| 60 | `reader` | `std.bytes.Reader`, big-endian and little-endian |
+| 44 | `debugging` | `dbg(..)` shows a value and gives it back |
+| 45 | `seeded_tests` | `(seed: u64, mut random: std.Tape)` and shrinking |
+| 46 | `property_tests` | `verify.property` from the `verify` package |
+| 47 | `contracts` | `requires` and `ensures` |
+| 48 | `refined_types` | `type Percent = u64 where self <= 100` |
+| 49 | `model_checking` | A `verify` model that checks every reachable state |
 
-### 10. Projects
+### 8. Concurrency
+
+| # | Exercise | You learn |
+| --- | --- | --- |
+| 50 | `scoped_tasks` | `scope`, `fork` and `Task.join_ok` |
+| 51 | `all` | `all { .. }` runs tasks at the same time and waits for each result |
+| 52 | `race` | `race { .. }` keeps the first result and cancels the rest |
+| 53 | `timeouts` | `with_timeout(..)` and `std.tasks.Timeout` |
+| 54 | `channels` | `std.sync.Channel` between tasks |
+| 55 | `atomics` | `std.sync.Atomic` for a shared counter |
+| 56 | `parallel_map` | `std.tasks.par_map` with `std.tasks.PoolTasks` |
+
+### 9. @derive
+
+| # | Exercise | You learn |
+| --- | --- | --- |
+| 57 | `derive_eq_show` | `@derive(Eq, Show)` for `==` and `"${x}"` |
+| 58 | `derive_json` | `@derive(std.Json)` and `@std.Json(rename: ..)` |
+| 59 | `derive_cli` | `@derive(cli.Command)` for a command-line parser |
+
+### 10. Bytes
+
+| # | Exercise | You learn |
+| --- | --- | --- |
+| 60 | `bytes_buffer` | `std.bytes.Bytes`: decimal text and raw bytes |
+| 61 | `byte_slices` | `[u8]` views, `d[a..b]` and `find_byte` |
+| 62 | `utf8` | `from_utf8_slice` and `from_utf8_lossy` |
+| 63 | `reader` | `std.bytes.Reader`, big-endian and little-endian |
+
+### 11. Projects
 
 Each project is a whole program in one file. When its tests pass, run it with `blood run`.
 The comments at the top of the file show the command.
 
 | # | Exercise | You build |
 | --- | --- | --- |
-| 61 | `search` | A command-line tool that finds text in files and folders |
-| 62 | `todo` | A to-do list that saves to a JSON file |
-| 63 | `life` | The Game of Life, animated in your terminal |
-| 64 | `calculator` | A calculator that reads sums, with brackets |
-| 65 | `web_server` | A web server that answers your browser |
-| 66 | `blood_trail` | A game in your terminal, where you leave a trail of blood |
+| 64 | `search` | A command-line tool that finds text in files and folders |
+| 65 | `todo` | A to-do list that saves to a JSON file |
+| 66 | `life` | The Game of Life, animated in your terminal |
+| 67 | `calculator` | A calculator that reads sums, with brackets |
+| 68 | `web_server` | A web server that answers your browser |
+| 69 | `blood_trail` | A game in your terminal, where you leave a trail of blood |
 
 ## Build next
 

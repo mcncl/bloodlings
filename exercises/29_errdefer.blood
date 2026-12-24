@@ -1,0 +1,35 @@
+// Exercise 29: errdefer
+//
+// `errdefer action` runs `action` only if the block ends with a failure.
+// Use it to undo a step when a later step fails.
+// On success, Blood does not run it, so the work stays done.
+// An `errdefer` action cannot fail.
+//
+// The test fails. `reserve` undoes the reservation even when it succeeds. Fix it.
+
+namespace errdefer_
+
+enum StockError { OutOfStock }
+
+struct Shop { stock: u64, reserved: u64 }
+
+fn reserve(mut shop: Shop, n: u64) fails { StockError } {
+    shop.reserved += n
+    defer shop.reserved -= n
+    if n > shop.stock {
+        fail .OutOfStock
+    }
+    shop.stock -= n
+}
+
+test "reserve keeps a good reservation and undoes a bad one" {
+    let shop = Shop { stock: 5, reserved: 0 }
+    reserve(mut shop, 2)?
+    assert shop.reserved == 2
+    assert shop.stock == 3
+
+    let result = try reserve(mut shop, 9)
+    assert result.is_err()
+    assert shop.reserved == 2
+    assert shop.stock == 3
+}

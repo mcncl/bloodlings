@@ -1,0 +1,26 @@
+// Exercise 38: needs
+//
+// A service is something outside your code, such as the clock, the file system or the terminal.
+// A function that uses a service must say so with `needs`, after the return type:
+//
+//     fn now_ms() -> u64 needs { std.sys.Clock } { std.sys.Clock.now() / 1_000_000 }
+//
+// Thus the signature tells you everything that a function can touch.
+// A function that calls a `needs` function must also list the service.
+// `std.sys.Clock.now()` gives the time in nanoseconds.
+//
+// This file does not compile. Fix the signature of `elapsed_ms`.
+
+namespace needs
+
+fn elapsed_ms(start: u64) -> u64 {
+    (std.sys.Clock.now() - start) / 1_000_000
+}
+
+test "elapsed_ms measures time on a test clock" {
+    provide { std.sys.Clock.Test } {
+        let start = std.sys.Clock.now()
+        std.sys.Clock.TestControl.advance(std.time.millis(250))
+        assert elapsed_ms(start) == 250
+    }
+}

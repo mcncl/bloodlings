@@ -1,0 +1,23 @@
+// Exercise 33: Use after move
+//
+// After `move x`, the variable `x` is empty. You cannot use it until you assign it again.
+// The compiler refuses a use of an empty variable with `use_after_move`.
+// The error shows two places: where the value moved, and where you use it after that.
+// Often the fix is to use the value before you move it.
+//
+// This file does not compile. Fix the test without `.clone()`.
+
+namespace use_after_move
+
+struct Label { text: str }
+
+fn wrap(move text: str) -> Label {
+    Label { text }
+}
+
+test "measure the text before it moves" {
+    let t = "a label that is longer than 23 bytes"
+    assert t.len() == 36
+    let label = wrap(move t)
+    assert label.text.len() == 36
+}

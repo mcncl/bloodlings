@@ -1,0 +1,19 @@
+// Exercise 34: clone
+//
+// A value has one owner. To have two owners, make a copy with `.clone()`.
+// `.clone()` copies the data, so it costs time and memory. Blood makes you write it.
+// Blood never copies a `str` or a `Vec` for you.
+// `v.push(move x)` moves `x` into the vector.
+//
+// This file does not compile. Both lists need their own copy of the name.
+
+namespace clone
+
+test "two lists hold the same name" {
+    let team: Vec<str> = []
+    let guests: Vec<str> = []
+    let name = "Ada Lovelace, Countess of Lovelace"
+    team.push(name.clone())
+    guests.push(move name)
+    assert team[0] == guests[0]
+}

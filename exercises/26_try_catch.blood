@@ -1,0 +1,31 @@
+// Exercise 26: try and catch
+//
+// `try { ... } catch { ... }` runs a block and handles each failure in it with a different value:
+//
+//     try { parse(text)? } catch {
+//         std.Malformed { .. } => 0,
+//         std.Overflow { .. } => std.u64.MAX,
+//     }
+//
+// Inside the `try` block, `?` sends a failure to the `catch` arms.
+// An arm names an error type. `{ .. }` ignores its fields. For an enum, name the variant.
+// The arms must cover every failure in the block. `_ => ?` passes the other failures on.
+//
+// This file does not compile. Fix `describe`.
+
+namespace try_catch
+
+fn describe(text: str) -> str {
+    try {
+        let n = std.num.parse_u64(text)?
+        "the number $n"
+    } catch {
+        std.Malformed { .. } => "not a number",
+    }
+}
+
+test "describe handles each failure" {
+    assert describe("12") == "the number 12"
+    assert describe("twelve") == "not a number"
+    assert describe("99999999999999999999") == "too big"
+}

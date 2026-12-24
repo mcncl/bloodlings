@@ -1,0 +1,24 @@
+// Exercise 44: Debugging with dbg
+//
+// `dbg(expr)` prints the value of `expr` to standard error, with the file and line.
+// It then gives the same value back, so you can put it in the middle of an expression:
+//
+//     let total = dbg(price * count) + shipping
+//
+// The runner shows `dbg` output when a test fails. Remove `dbg` calls when you are done.
+// `assert a == b` shows both values when it fails. Use it instead of `std.test.assert_eq`.
+//
+// The test fails. Read the `dbg` output, then fix `to_fahrenheit`.
+
+namespace debugging
+
+// Fahrenheit is Celsius multiplied by 9/5, plus 32.
+fn to_fahrenheit(c: i64) -> i64 {
+    c * 9 / 5 + 32
+}
+
+test "to_fahrenheit converts body temperature" {
+    assert to_fahrenheit(0) == 32
+    assert to_fahrenheit(100) == 212
+    assert to_fahrenheit(37) == 98
+}

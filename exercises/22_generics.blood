@@ -1,0 +1,44 @@
+// Exercise 22: Generics
+//
+// A generic function works for many types. `<T>` after the name is a type parameter:
+//
+//     fn first<T>(items: Vec<T>) -> Option<T> { ... }
+//
+// The compiler finds `T` from the arguments, so you seldom write it at the call.
+// To call a trait function on a `T`, the type parameter must have that trait.
+// Write the trait after a colon: `<T: Shape>`. Without it, the compiler refuses the call with `trait_impl`.
+//
+// This file does not compile. `total_area` takes only squares.
+// Make it generic, so that it takes a `Vec` of any type that has `Shape`.
+
+namespace generics
+
+trait Shape {
+    fn area(s: Self) -> u64
+}
+
+struct Square { side: u64 }
+struct Rect { width: u64, height: u64 }
+
+impl Shape for Square {
+    fn area(s: Square) -> u64 { s.side * s.side }
+}
+
+impl Shape for Rect {
+    fn area(r: Rect) -> u64 { r.width * r.height }
+}
+
+fn total_area(shapes: Vec<Square>) -> u64 {
+    let total: u64 = 0
+    for s in shapes {
+        total += s.area()
+    }
+    total
+}
+
+test "total_area works for each kind of shape" {
+    let squares: Vec<Square> = [Square { side: 1 }, Square { side: 2 }]
+    let rects: Vec<Rect> = [Rect { width: 2, height: 3 }, Rect { width: 1, height: 4 }]
+    assert total_area(squares) == 5
+    assert total_area(rects) == 10
+}

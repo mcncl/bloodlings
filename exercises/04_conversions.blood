@@ -4,6 +4,11 @@
 // A `u8` value does not go into a `u64` slot, although every `u8` value fits in a `u64`.
 // Blood has no `as` cast. To convert, call a method such as `x.to_u64()` or `x.to_i64()`.
 //
+// A conversion never traps. If the value does not fit in the new type, it wraps.
+// If `big` is a `u64` with the value 300, `big.to_u8()` gives 44.
+// If `n` is an `i64` with the value -4, `n.to_u64()` gives 18446744073709551612.
+// To keep the value in range, limit it first: `std.num.min(big, 255).to_u8()`.
+//
 // This file does not compile. Fix it so that the test passes.
 
 namespace conversions

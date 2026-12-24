@@ -1,0 +1,19 @@
+// Exercise 35: Views
+//
+// `let first = v[0]` does not copy the item. `first` is a view into `v`.
+// While a view is live, you cannot change the value that it looks into.
+// The compiler refuses such a change with `live_view`.
+// A view stops being live after its last use. Blood has no lifetime syntax.
+// To keep the item longer, copy it out with `.clone()`.
+//
+// This file does not compile. Fix it so that `first` stays "a" after the push.
+
+namespace views
+
+test "keep the first item while the list grows" {
+    let v: Vec<str> = ["a", "b"]
+    let first = v[0]
+    v.push("c")
+    assert first == "a"
+    assert v.len() == 3
+}

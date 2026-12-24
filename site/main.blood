@@ -204,11 +204,11 @@ Kit Langton, who created it, says that making a human write code in 2026 would b
 Start with the first line. <code>needs { std.sys.Fs }</code> says that <code>high_score</code> uses the file system. The test gives it a fake one.</p>
 <pre class="code"><code>${highlight(sample)}</code></pre>
 <ul class="cards">
-<li><a class="card" href="lessons/35_needs/"><strong>See what it touches</strong>
+<li><a class="card" href="lessons/38_needs/"><strong>See what it touches</strong>
 <p>If a function uses files, the clock or the network, its signature must say so.</p></a></li>
-<li><a class="card" href="lessons/20_fails/"><strong>See how it fails</strong>
+<li><a class="card" href="lessons/23_fails/"><strong>See how it fails</strong>
 <p>A function that can fail lists its errors in its signature.</p></a></li>
-<li><a class="card" href="lessons/42_seeded_tests/"><strong>Make it prove it</strong>
+<li><a class="card" href="lessons/45_seeded_tests/"><strong>Make it prove it</strong>
 <p>Blood can generate test input, then shrink a failure to a small example.</p></a></li>
 </ul>
 """)
@@ -308,12 +308,27 @@ fn section_of(rows: Vec<Row>, name: str) -> str {
     ""
 }
 
+// The environment of this process, without `BLOOD_TOOLCHAIN_ACTIVE`.
+// `blood run` sets that variable for the site build. A child `blood` that has it ignores the pin in
+// package.blood and runs as the `blood` on PATH, which can be a newer release than the pin.
+fn child_env() -> Vec<str> needs { std.sys.Env } {
+    let out: Vec<str> = []
+    for e in std.sys.Env.vars_bytes() {
+        let key = std.text.from_utf8_lossy(e.key.view_of())
+        if key != "BLOOD_TOOLCHAIN_ACTIVE" {
+            out.push("$key=${std.text.from_utf8_lossy(e.value.view_of())}")
+        }
+    }
+    out
+}
+
 // What `./bloodlings run` prints for an exercise as shipped. `.None` if the exercise does not fail its test.
-fn failure_of(root: str, name: str) -> Option<str> needs { std.sys.Process, std.sys.Stdio } fails { std.sys.IoError } {
+fn failure_of(root: str, name: str) -> Option<str> needs { std.sys.Process, std.sys.Stdio, std.sys.Env } fails { std.sys.IoError } {
     let cmd = std.sys.command("./bloodlings")
     std.sys.arg(mut cmd, "run")
     std.sys.arg(mut cmd, name)
     cmd.cwd = root.clone()
+    cmd.env = .Some(child_env())
     let out = std.sys.Process.run_status(cmd)?
     // The runner exits with 1 only when it ran the exercise and the exercise failed.
     if out.status is .Code { code: 1 } {
@@ -324,7 +339,7 @@ fn failure_of(root: str, name: str) -> Option<str> needs { std.sys.Process, std.
 }
 
 // Write the pages and return the number of lessons. `.None` if an exercise gives no failure to show.
-fn build(root: str) -> Option<u64> needs { std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
+fn build(root: str) -> Option<u64> needs { std.sys.Fs, std.sys.Process, std.sys.Stdio, std.sys.Env } fails { std.sys.IoError, std.Malformed } {
     let dist = "$root/site/dist"
     if std.sys.Fs.exists(dist)? {
         std.sys.Fs.remove_tree(dist)?
@@ -365,12 +380,13 @@ fn build(root: str) -> Option<u64> needs { std.sys.Fs, std.sys.Process, std.sys.
 }
 
 // Compile site/web.blood, site/drip.blood and site/poke.blood to bloodlings.wasm. On failure, return what `blood build` printed.
-fn build_wasm(root: str) -> Option<str> needs { std.sys.Process } fails { std.sys.IoError } {
+fn build_wasm(root: str) -> Option<str> needs { std.sys.Process, std.sys.Env } fails { std.sys.IoError } {
     let cmd = std.sys.command("blood")
     for a in ["build", "site.web_root", "--cdylib", "--target", "wasm32-unknown-unknown", "-o", "dist/bloodlings.wasm"] {
         std.sys.arg(mut cmd, a)
     }
     cmd.cwd = "$root/site"
+    cmd.env = .Some(child_env())
     let out = std.sys.Process.run_status(cmd)?
     if out.status is .Code { code: 0 } {
         return .None

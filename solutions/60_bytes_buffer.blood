@@ -1,0 +1,25 @@
+// Exercise 60: Byte buffers
+//
+// `std.bytes.Bytes` is a buffer of bytes that can grow. Use it to build output fast.
+//
+//   - `b.push_str(s)` adds the bytes of a `str`.
+//   - `b.push_byte('\n')` adds one byte. A character literal such as `'\n'` can be a `u8`.
+//   - `b.push_u64(n)` adds `n` as decimal text, for example "42".
+//   - `b.push_u32_be(n)` adds `n` as 4 raw bytes, big-endian. This is for binary formats.
+//   - `b.to_str()?` checks that the bytes are UTF-8 and gives a `str`.
+//
+// The test fails. `line` writes the id as raw bytes. Make it write decimal text.
+
+namespace bytes_buffer
+
+fn line(id: u64) -> str fails { std.Malformed } {
+    let b = std.bytes.Bytes.new()
+    b.push_str("id=")
+    b.push_u64(id)
+    b.push_byte('\n')
+    b.to_str()?
+}
+
+test "line writes the id as text" {
+    assert line(42)? == "id=42\n"
+}
