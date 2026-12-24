@@ -323,7 +323,7 @@ Write comments, hints and documentation in [ASD-STE100](https://www.asd-ste100.o
 
 ## Change the Blood version
 
-Each week, the `Update Blood` workflow opens a pull request when there is a new Blood release.
+Each day, the `Update Blood` workflow opens a pull request when there is a new Blood release.
 To change the version by hand:
 
 1. Change `toolchain` in `package.blood`.
@@ -332,7 +332,6 @@ To change the version by hand:
 4. Fix each exercise or solution that the check reports.
 
 CI runs the same check on each push and pull request.
-Each week, CI also runs the check on the latest Blood release, so that a new release that breaks an exercise shows quickly.
 
 ## Build the site
 

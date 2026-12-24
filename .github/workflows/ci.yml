@@ -3,21 +3,13 @@ name: CI
 on:
   push:
   pull_request:
-  schedule:
-    # Each day, check the exercises on the latest Blood release.
-    - cron: "0 6 * * *"
   workflow_dispatch:
 
 jobs:
   exercises:
-    name: Exercises (${{ matrix.toolchain }} Blood)
+    # The branch rules require this exact name.
+    name: Exercises (pinned Blood)
     runs-on: ubuntu-24.04
-    # A new Blood release can break an exercise. Report it, but do not block pull requests.
-    continue-on-error: ${{ matrix.toolchain == 'latest' }}
-    strategy:
-      fail-fast: false
-      matrix:
-        toolchain: [pinned, latest]
     steps:
       - uses: actions/checkout@v5
 
@@ -34,21 +26,14 @@ jobs:
           sh install.sh
           echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
 
-      # `pinned` uses the version in package.blood. `local` ignores the pin
-      # and uses the latest release, which the installer made the default.
       - name: Test the runner
-        env:
-          BLOOD_TOOLCHAIN: ${{ matrix.toolchain == 'latest' && 'local' || '' }}
         working-directory: runner
         run: blood test
 
       - name: Check exercises
-        env:
-          BLOOD_TOOLCHAIN: ${{ matrix.toolchain == 'latest' && 'local' || '' }}
         run: ./bloodlings check
 
       - name: Build the site
-        if: matrix.toolchain == 'pinned'
         working-directory: site
         run: |
           blood pkg fetch
