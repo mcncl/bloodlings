@@ -8,15 +8,10 @@
 
 Bloodlings teaches you to read and write [Blood](https://github.com/anomalyco/blood) by fixing small broken programs.
 It follows the model of [Ziglings](https://codeberg.org/ziglings/exercises) and [Rustlings](https://github.com/rust-lang/rustlings).
-Browse and edit the lessons online at [bloodlings.dev](https://bloodlings.dev), or run them locally with the steps below.
-
-Each exercise teaches one idea, and the last section has six projects to build.
-Comments at the top of each file explain the idea and tell you what to fix.
-An exercise either does not compile or fails its `test` block. Fix the code until the runner passes it.
+You can edit the exercises online at [bloodlings.dev](https://bloodlings.dev). To run your code, follow the steps below.
 
 > [!WARNING]
-> Blood is pre-alpha and changes a lot. This course pins Blood 0.0.22.
-> Syntax that you learn here can change in a later Blood version.
+> Blood is pre-alpha, so its syntax can change. This course uses Blood 0.0.22.
 
 ## Before you start
 
@@ -29,8 +24,6 @@ You need:
 Windows support in Blood is experimental. See the [Blood README](https://github.com/anomalyco/blood#get-started) for the full list of platforms.
 
 ## Install Blood
-
-Do these steps once. The commands work in Zsh and Bash.
 
 1. Download the installer:
 
@@ -58,10 +51,7 @@ Do these steps once. The commands work in Zsh and Bash.
    blood --version
    ```
 
-   The command prints a version, for example `blood 0.0.22`.
-
-You do not need to install the pinned version yourself.
-`package.blood` pins the compiler, and `blood` downloads that version when it first runs in the Bloodlings folder.
+   The command prints a version. It can differ from the version that the course uses.
 
 ## Start the course
 
@@ -84,17 +74,15 @@ You do not need to install the pinned version yourself.
    ```
 
    The runner checks the exercises in order and stops at the first one that fails.
-   It shows the compiler output and your progress.
-   The first run needs an internet connection to download the pinned compiler and the course packages.
+   The first run needs an internet connection to download the course's Blood version and packages.
 
 4. Open the exercise that the runner names, for example `exercises/01_hello.blood`.
 
-5. Read the comments at the top of the file.
+5. Read the comments at the top of the file. They explain the idea and tell you what to fix.
 
 6. Fix the code and save the file.
 
-   The runner checks the exercises again each time you save.
-   When an exercise passes, the runner moves to the next one.
+   When the exercise passes, the runner moves to the next one.
 
 ## Runner commands
 
@@ -106,7 +94,6 @@ You do not need to install the pinned version yourself.
 | `./bloodlings hint 07` | Show the hint for exercise 07. |
 | `./bloodlings run 07` | Check exercise 07 only. |
 | `./bloodlings list` | Show which exercises pass. |
-| `./bloodlings check` | Check every exercise, solution, hint, curriculum row and toolchain pin. CI runs this. |
 
 If you do not have Clang, run the tests on Blood's interpreter:
 
@@ -114,7 +101,7 @@ If you do not have Clang, run the tests on Blood's interpreter:
 BLOODLINGS_ENGINE=vm ./bloodlings watch
 ```
 
-The interpreter cannot run exercises 38, 40, 43, 56, 64, 65, 68 and 69. These exercises need Clang.
+Exercises 38, 40, 43, 56, 64, 65, 68 and 69 still need Clang.
 
 To start an exercise again, restore it from Git:
 
@@ -131,9 +118,7 @@ git restore exercises/07_interpolation.blood
 
 ## Curriculum
 
-The course has 69 exercises in 11 sections.
-
-### 1. Basics
+### Basics
 
 | # | Exercise | You learn |
 | --- | --- | --- |
@@ -149,7 +134,7 @@ The course has 69 exercises in 11 sections.
 | 10 | `loop_state` | `loop (..)`, `continue(..)` and `break value` |
 | 11 | `vectors` | `Vec`, `push`, `len()` and the `bounds_check` trap |
 
-### 2. Structs, enums and match
+### Structs, enums and match
 
 | # | Exercise | You learn |
 | --- | --- | --- |
@@ -162,7 +147,7 @@ The course has 69 exercises in 11 sections.
 | 18 | `tuples` | `(A, B)`, `.0` and `.1` |
 | 19 | `closures` | Inline closures such as `xs.filter { x => .. }` |
 
-### 3. Maps, traits and generics
+### Maps, traits and generics
 
 | # | Exercise | You learn |
 | --- | --- | --- |
@@ -170,7 +155,7 @@ The course has 69 exercises in 11 sections.
 | 21 | `traits` | Declare a `trait` and write an `impl` for a type |
 | 22 | `generics` | `fn f<T: Trait>(..)` works for each type with the trait |
 
-### 4. Errors
+### Errors
 
 | # | Exercise | You learn |
 | --- | --- | --- |
@@ -182,7 +167,7 @@ The course has 69 exercises in 11 sections.
 | 28 | `defer` | `defer` runs cleanup on every exit |
 | 29 | `errdefer` | `errdefer` runs cleanup only on failure |
 
-### 5. Ownership
+### Ownership
 
 | # | Exercise | You learn |
 | --- | --- | --- |
@@ -195,7 +180,7 @@ The course has 69 exercises in 11 sections.
 | 36 | `copy_types` | `@derive(Copy)` for small values |
 | 37 | `linear_types` | A `linear` value must be used exactly once |
 
-### 6. Effects and services
+### Effects and services
 
 | # | Exercise | You learn |
 | --- | --- | --- |
@@ -206,7 +191,7 @@ The course has 69 exercises in 11 sections.
 | 42 | `wrapping_layers` | A layer that calls the layer below it |
 | 43 | `capture_output` | `std.sys.Stdio.Capture` in tests |
 
-### 7. Testing
+### Testing
 
 | # | Exercise | You learn |
 | --- | --- | --- |
@@ -217,7 +202,7 @@ The course has 69 exercises in 11 sections.
 | 48 | `refined_types` | `type Percent = u64 where self <= 100` |
 | 49 | `model_checking` | A `verify` model that checks every reachable state |
 
-### 8. Concurrency
+### Concurrency
 
 | # | Exercise | You learn |
 | --- | --- | --- |
@@ -229,7 +214,7 @@ The course has 69 exercises in 11 sections.
 | 55 | `atomics` | `std.sync.Atomic` for a shared counter |
 | 56 | `parallel_map` | `std.tasks.par_map` with `std.tasks.PoolTasks` |
 
-### 9. @derive
+### @derive
 
 | # | Exercise | You learn |
 | --- | --- | --- |
@@ -237,7 +222,7 @@ The course has 69 exercises in 11 sections.
 | 58 | `derive_json` | `@derive(std.Json)` and `@std.Json(rename: ..)` |
 | 59 | `derive_cli` | `@derive(cli.Command)` for a command-line parser |
 
-### 10. Bytes
+### Bytes
 
 | # | Exercise | You learn |
 | --- | --- | --- |
@@ -246,10 +231,9 @@ The course has 69 exercises in 11 sections.
 | 62 | `utf8` | `from_utf8_slice` and `from_utf8_lossy` |
 | 63 | `reader` | `std.bytes.Reader`, big-endian and little-endian |
 
-### 11. Projects
+### Projects
 
-Each project is a whole program in one file. When its tests pass, run it with `blood run`.
-The comments at the top of the file show the command.
+Each project is a whole program in one file. The comments at the top of the file show how to run it.
 
 | # | Exercise | You build |
 | --- | --- | --- |
@@ -262,7 +246,7 @@ The comments at the top of the file show the command.
 
 ## Build next
 
-When you finish the course, build one of these. They use Blood's own packages, and each one teaches something new.
+When you finish the course, build one of these with Blood's own packages.
 
 | Build | You learn | Packages |
 | --- | --- | --- |
@@ -296,17 +280,15 @@ Run `blood guide packages` to list every package.
 | `hints/` | One hint for each exercise. |
 | `bloodlings` | A short launcher. It runs `blood run runner/main.blood`. |
 | `runner/` | The runner, written in Blood, with its own `package.blood` and tests. |
-| `site/` | The [bloodlings.dev](https://bloodlings.dev) site generator and WebAssembly source files, written in Blood. |
+| `site/` | The bloodlings.dev site generator and WebAssembly source files, written in Blood. |
 | `assets/` | The Bloodlings mascot and the drop that falls from him on the home page. |
-| `package.blood` | The package manifest. It pins the Blood version and adds the `tui` and `verify` packages. |
+| `package.blood` | The package manifest. It pins the Blood version. |
 | `package.lock` | The exact versions of the packages. |
 | `wrangler.jsonc` | The Cloudflare Workers settings for the site. |
 
 The runner copies one exercise at a time into `.bloodlings/current/` and runs `blood test`.
 `package.blood` loads only that folder, because a syntax error in any loaded file stops the whole package.
 Do not run `blood test` in the repository root yourself. It tests only the last exercise that the runner copied.
-
-Each `./bloodlings` command takes about 2 seconds to start, because `blood run` checks the runner's build each time.
 
 ## Add an exercise
 
@@ -355,14 +337,13 @@ CI runs those checks on every push and pull request.
 
 ## Build the site
 
-The site at [bloodlings.dev](https://bloodlings.dev) comes from this repository.
 A Blood program in `site/` turns `README.md`, the exercises and the hints into HTML.
 It reads sections of `README.md` by heading, so keep the headings `Before you start`, `Curriculum`, `Build next` and `How the repository works`.
-It also runs each exercise to show the failure on its lesson page, so a build takes more than a minute.
+It also runs each exercise to show its output on the exercise page, so a build takes more than a minute.
 
 The build also compiles three Blood files into `site/dist/bloodlings.wasm`:
 
-- `site/web.blood` highlights code and shows diffs in the lesson editor.
+- `site/web.blood` highlights code and shows diffs in the exercise editor.
 - `site/drip.blood` moves the blood that drips from the mascot on the home page.
 - `site/poke.blood` bends the mascot when a visitor pokes him.
 
@@ -379,7 +360,6 @@ blood run
 `blood pkg fetch` downloads the site packages. `blood test` runs the site tests. `blood run` writes the site to `site/dist/`.
 Each push to `main` builds the site and deploys it to Cloudflare Workers.
 The deploy needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
-`wrangler.jsonc` holds the Cloudflare settings.
 
 ## Licence
 

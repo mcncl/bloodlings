@@ -243,8 +243,8 @@ function add(parent, name, attributes) {
 
 // What a drop can hit between two sides, as [left, top, right, bottom]: the strokes of the text, and each box.
 function obstacles(from, to) {
-  const solid = [...document.querySelectorAll(".button, .note, main > pre, .card, footer")].flatMap(box);
-  const text = [...document.querySelectorAll("h1, .hero p:not(.actions), main > h2, main > p:not(.note)")]
+  const solid = [...document.querySelectorAll(".button, main > pre")].flatMap(box);
+  const text = [...document.querySelectorAll("h1, .hero p:not(.actions), main > h2, main > p, .row, footer")]
     .flatMap((el) => strokes(el, from, to));
   return [...text, ...solid].filter(([left, , right]) => right > from && left < to);
 }
