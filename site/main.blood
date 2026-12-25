@@ -115,7 +115,7 @@ fn between(text: str, from: str, to: str) -> str {
 fn curriculum_rows(readme: str) -> Vec<Row> {
     let rows: Vec<Row> = []
     let section = ""
-    for line in between(readme, "## Curriculum", "## How the repository works").lines() {
+    for line in between(readme, "## Curriculum", "## Contribute").lines() {
         if line.starts_with("### ") {
             section = line[4..].clone()
             continue
@@ -265,7 +265,7 @@ fn lessons_page(rows: Vec<Row>, lessons: Vec<Lesson>, readme: str) -> str {
 <h1>Exercises</h1>
 <p class="progress">${continue_link(lessons, "")} <span class="count" hidden></span></p>
 $list</ul>
-${markdown(between(readme, "## Build next", "## How the repository works"))}
+${markdown(between(readme, "## Build next", "## Contribute"))}
 """)
 }
 
