@@ -54,6 +54,8 @@ a:hover { text-decoration-thickness: 2px; }
   text-decoration: none;
 }
 
+.bar nav { display: flex; align-items: center; }
+.bar nav svg { display: block; }
 .bar nav a { margin-left: 20px; color: var(--fg); text-decoration: none; font-weight: 500; }
 .bar nav a:hover { color: var(--red); }
 
@@ -61,6 +63,7 @@ main { max-width: 920px; margin: 0 auto; padding: 8px 24px 48px; }
 
 .hero { text-align: center; padding: 32px 0 16px; }
 .hero h1 { font-size: 3rem; margin: 8px 0 0; letter-spacing: -0.02em; }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .tagline { font-size: 1.25rem; color: var(--muted); margin: 8px 0 24px; }
 
 /* The blood that drips from the mascot. site/drip.js draws it over the home page. */
@@ -75,26 +78,20 @@ main { max-width: 920px; margin: 0 auto; padding: 8px 24px 48px; }
 
 .button {
   display: inline-block;
-  margin: 4px 6px;
-  padding: 10px 20px;
+  padding: 8px 20px;
+  border: 2px solid transparent;
   border-radius: 999px;
   background: var(--red);
   color: #fff;
+  font: inherit;
   font-weight: 600;
   text-decoration: none;
+  cursor: pointer;
 }
 .button:hover { background: #b8132f; }
-.button.quiet { background: transparent; color: var(--fg); border: 2px solid var(--line); }
+.button.quiet { background: transparent; color: var(--fg); border-color: var(--line); }
 .button.quiet:hover { border-color: var(--red); }
 
-.note {
-  border-left: 4px solid var(--red);
-  background: var(--panel);
-  padding: 12px 16px;
-  border-radius: 0 8px 8px 0;
-}
-
-.crumb { color: var(--muted); margin: 24px 0 0; font-weight: 500; }
 h1 { line-height: 1.2; }
 h2 { margin-top: 2em; }
 
@@ -162,12 +159,12 @@ pre code { background: none; padding: 0; color: inherit; }
   cursor: pointer;
 }
 .tools button:hover { border-color: var(--red); }
-.tools .status { color: var(--red); font-weight: 600; }
-.tools .engine { margin-left: auto; color: var(--muted); }
+.tools .status { color: var(--muted); }
 
 .changes { margin: 8px 0 16px; }
-.changes summary { cursor: pointer; font-weight: 600; color: var(--muted); }
-.changes.edited summary { color: var(--fg); }
+.changes summary { cursor: pointer; font-weight: 600; }
+/* This keeps the space, so the page does not move on the first edit. */
+.changes:not(.edited) { visibility: hidden; }
 .diff { font: 14px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
 .diff .file { color: #d9c6cd; }
 .diff .hunk { color: #8fd3ff; }
@@ -177,55 +174,52 @@ pre code { background: none; padding: 0; color: inherit; }
 .failure { white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
 
 .progress { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
-.progress .button { margin: 0; }
-.progress progress { accent-color: var(--red); vertical-align: middle; }
 
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
-.card {
-  display: block;
-  height: 100%;
-  padding: 12px 16px;
-  border: 2px solid var(--line);
-  border-radius: 10px;
+.count { color: var(--muted); }
+
+/* A list of exercises. The whole row is a link. The state column keeps its width when it is empty. */
+.rows { margin: 0 -12px; padding: 0; list-style: none; }
+.row {
+  display: grid;
+  grid-template-columns: 1.5em 16em 1fr 4.5em;
+  gap: 0 12px;
+  align-items: baseline;
+  padding: 6px 12px;
+  border-radius: 8px;
   color: var(--fg);
   text-decoration: none;
 }
-.card:hover { border-color: var(--red); }
-.card p { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
-.card .number { color: var(--muted); }
-.card .state { float: right; font-size: 0.85rem; font-weight: 600; }
-.card[data-state="done"] { background: var(--panel); }
-
-.done button {
-  font: inherit;
-  font-weight: 600;
-  padding: 10px 20px;
-  border: 2px solid var(--red);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--fg);
-  cursor: pointer;
-}
-.done button[aria-pressed="true"] { background: var(--red); color: #fff; }
+.row:hover { background: var(--panel); }
+.row strong { font-weight: 600; text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: 3px; }
+.row p { margin: 0; color: var(--muted); }
+.row code { background: none; padding: 0; }
+.row .number, .row .state { color: var(--muted); white-space: nowrap; }
+.row .state { text-align: right; }
 
 [hidden] { display: none !important; }
 
 table { border-collapse: collapse; width: 100%; margin: 12px 0 24px; }
 th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td:first-child code { white-space: nowrap; }
 th { color: var(--muted); font-weight: 600; }
 
-.hint { margin: 24px 0; border: 1px solid var(--line); border-radius: 10px; padding: 8px 16px; background: var(--panel); }
+.hint { margin: 16px 0; }
 .hint summary { cursor: pointer; font-weight: 600; }
-.hint pre { background: none; color: var(--fg); padding: 8px 0; white-space: pre-wrap; font: inherit; }
+.hint pre { background: none; color: var(--fg); margin: 8px 0; padding: 0; white-space: pre-wrap; font: inherit; }
 
-.pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line); }
+.pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 32px; }
+.pager [rel="next"] { margin-left: auto; text-align: right; }
 
-footer { max-width: 920px; margin: 0 auto; padding: 24px; color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--line); }
+footer { max-width: 920px; margin: 0 auto; padding: 24px; color: var(--muted); font-size: 0.9rem; }
 
 @media (max-width: 600px) {
   .bar { flex-wrap: wrap; padding: 16px; }
   .bar nav a { margin-left: 0; margin-right: 12px; font-size: 0.95rem; }
   .bar nav a:last-child { margin-right: 0; }
   main { padding: 8px 16px 40px; }
+  footer { padding: 16px; }
+  td:first-child code { white-space: normal; }
+  .row { grid-template-columns: 1.5em 1fr auto; padding: 8px 12px; }
+  .row p { grid-area: 2 / 2 / 3 / 4; }
   .editor pre, .editor textarea { font-size: 13px; padding: 12px 14px; }
 }

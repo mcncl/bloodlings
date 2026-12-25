@@ -7,8 +7,8 @@
 //
 //     let big = xs.filter { x => x > 2 }
 //
-// Blood closures are second-class. You cannot keep a closure in a variable or a field.
-// Write the closure directly in the call that uses it.
+// You cannot keep a closure in a variable if it reads local variables.
+// Write that closure directly in the call that uses it.
 //
 // This file does not compile. Fix `count_long`.
 

@@ -63,10 +63,9 @@ async function start(pre) {
   const tools = document.createElement("div");
   tools.className = "tools";
   tools.innerHTML = `
-<button type="button" data-do="copy">Copy my code</button>
-<button type="button" data-do="reset">Reset</button>
-<span class="status" role="status"></span>
-<span class="engine">Highlighting and changes by Blood, compiled to WebAssembly</span>`;
+<button type="button" data-do="copy">Copy code</button>
+<button type="button" data-do="reset">Reset code</button>
+<span class="status" role="status"></span>`;
   box.after(tools);
 
   const changes = document.createElement("details");
@@ -85,9 +84,9 @@ async function start(pre) {
     // A trailing newline keeps the last line of the highlight the same height as the textarea.
     code.innerHTML = call(blood.bl_highlight, area.value) + "\n";
     const edited = area.value !== original;
-    const html = edited ? call(blood.bl_changes, original, area.value) : "";
-    diff.innerHTML = html || "<span>No changes yet.</span>";
+    diff.innerHTML = edited ? call(blood.bl_changes, original, area.value) : "";
     changes.classList.toggle("edited", edited);
+    if (!edited) changes.open = false;
     if (edited) localStorage.setItem(key, area.value);
     else localStorage.removeItem(key);
   }
@@ -117,14 +116,14 @@ async function start(pre) {
 
       try {
         await navigator.clipboard.writeText(area.value);
-        say(`Copied. Paste it into exercises/${lesson}.blood.`);
+        say("Copied.");
       } catch {
         say("Could not copy. Select and copy your code manually.");
       }
     } else if (action === "reset" && area.value !== original) {
       area.value = original;
       render();
-      say("Back to the exercise as shipped.");
+      say("Code reset.");
     }
   });
 

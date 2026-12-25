@@ -11,7 +11,7 @@ const DESCRIPTION: str = "Learn the Blood programming language by fixing small b
 // One exercise, split into its parts.
 struct Lesson { name: str, number: str, title: str, about: str, code: str }
 
-// One row of the README curriculum, with the section that holds it. `learn` is Markdown.
+// One row of the README curriculum, with the title of the section that holds it. `learn` is Markdown.
 struct Row { section: str, name: str, learn: str }
 
 // The text of a `//` comment line, without the marker.
@@ -139,6 +139,11 @@ fn short_title(lesson: Lesson) -> str {
     lesson.title.replace("Exercise ${lesson.number}: ", "")
 }
 
+// The number as people read it. File names and commands keep the leading zero.
+fn plain_number(lesson: Lesson) -> str {
+    if lesson.number.starts_with("0") { lesson.number[1..].clone() } else { lesson.number.clone() }
+}
+
 // `path` is the page's address below the site root, for social previews.
 fn page(title: str, path: str, prefix: str, body: str) -> str {
     """
@@ -166,13 +171,12 @@ fn page(title: str, path: str, prefix: str, body: str) -> str {
 <body>
 <header class="bar">
 <a class="brand" href="${if prefix == "" { "./" } else { prefix }}"><img src="${prefix}bloodlings.png" alt="" width="32" height="32"> Bloodlings</a>
-<nav><a href="${prefix}lessons/">Lessons</a> <a href="${prefix}install/">Install</a> <a href="$GITHUB">GitHub</a></nav>
+<nav><a href="${prefix}lessons/">Exercises</a> <a href="${prefix}install/">Install</a> <a href="$GITHUB" aria-label="Bloodlings on GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a></nav>
 </header>
 <main>
 $body
 </main>
-<footer>Bloodlings teaches <a href="https://github.com/anomalyco/blood">Blood</a>, a pre-alpha language. Exercises are checked against Blood 0.0.22.
-A Blood program builds this site, and Blood compiled to WebAssembly runs the lesson editor.</footer>
+<footer><a href="https://github.com/anomalyco/blood">Blood</a> is pre-alpha, so its syntax can change. This course uses Blood 0.0.23.</footer>
 </body>
 </html>
 """
@@ -188,34 +192,40 @@ fn continue_link(lessons: Vec<Lesson>, prefix: str) -> str {
 }
 
 fn home_page(lessons: Vec<Lesson>, sample: str) -> str {
+    let picks = ""
+    for lesson in lessons {
+        let learn = match lesson.name {
+            "23_fails" => "A function that can fail lists its errors in its signature.",
+            "38_needs" => "If a function uses files, the clock or the network, its signature must say so.",
+            "45_seeded_tests" => "Blood can generate test input, then shrink a failure to a small example.",
+            _ => "",
+        }
+        if learn != "" {
+            picks.push(lesson_row(lesson, learn, "lessons/"))
+        }
+    }
     page("Bloodlings: learn Blood by fixing small programs", "", "", """
 <section class="hero">
 <img src="bloodlings.png" alt="A deadpan red blood drop, spattered with blood, reading a book" width="220" height="220">
 <h1>Bloodlings</h1>
 <p class="tagline">Learn the Blood language by fixing ${lessons.len()} small broken programs.</p>
-<p class="actions">${continue_link(lessons, "lessons/")} <a class="button quiet" href="lessons/">Browse the lessons</a></p>
-<p>You can read and edit the lessons here. To run your code, <a href="install/">install Blood and the course</a>.</p>
+<p class="actions">${continue_link(lessons, "lessons/")} <a class="button quiet" href="lessons/">Browse the exercises</a></p>
+<p>You can edit the exercises here. To run your code, <a href="install/">install Blood and the course</a>.</p>
 </section>
-<p class="note"><strong>Blood is pre-alpha.</strong> Its syntax can change in a later version. This course pins Blood 0.0.22.</p>
 <h2>Why learn Blood?</h2>
 <p>You may never need to. The idea is that agents write Blood and you never look at the code.
 Kit Langton, who created it, says that making a human write code in 2026 would be <a href="https://ratcast.fm/episodes/kit-langton?t=1924.86">"not very ergonomic"</a>.</p>
 <p>This course is for the day an agent says "done" and you would like to know what it did.
 Start with the first line. <code>needs { std.sys.Fs }</code> says that <code>high_score</code> uses the file system. The test gives it a fake one.</p>
 <pre class="code"><code>${highlight(sample)}</code></pre>
-<ul class="cards">
-<li><a class="card" href="lessons/38_needs/"><strong>See what it touches</strong>
-<p>If a function uses files, the clock or the network, its signature must say so.</p></a></li>
-<li><a class="card" href="lessons/23_fails/"><strong>See how it fails</strong>
-<p>A function that can fail lists its errors in its signature.</p></a></li>
-<li><a class="card" href="lessons/45_seeded_tests/"><strong>Make it prove it</strong>
-<p>Blood can generate test input, then shrink a failure to a small example.</p></a></li>
-</ul>
+<p>These exercises help you read code that an agent wrote:</p>
+<ul class="rows">
+$picks</ul>
 """)
 }
 
 fn install_page(readme: str) -> str {
-    page("Install · Bloodlings", "install/", "../", """
+    page("Install Blood and Bloodlings", "install/", "../", """
 <h1>Install Blood and the course</h1>
 <div class="prose">
 ${markdown(between(readme, "## Before you start", "## Curriculum"))}
@@ -223,9 +233,18 @@ ${markdown(between(readme, "## Before you start", "## Curriculum"))}
 """)
 }
 
-// One card for each lesson, under a heading for each section. The README's ideas for more projects come last.
+// One exercise in a list. `learn` is Markdown. site/progress.js fills in the state.
+fn lesson_row(lesson: Lesson, learn: str, prefix: str) -> str {
+    """
+<li><a class="row" data-lesson="${lesson.name}" href="$prefix${lesson.name}/">
+<span class="number">${plain_number(lesson)}</span> <strong>${html_escape(short_title(lesson))}</strong>
+${markdown(learn)}<span class="state"></span></a></li>
+"""
+}
+
+// One row for each lesson, under a heading for each section. The README's ideas for more projects come last.
 fn lessons_page(rows: Vec<Row>, lessons: Vec<Lesson>, readme: str) -> str {
-    let cards = ""
+    let list = ""
     let section = ""
     for lesson in lessons {
         for row in rows {
@@ -234,55 +253,41 @@ fn lessons_page(rows: Vec<Row>, lessons: Vec<Lesson>, readme: str) -> str {
             }
             if row.section != section {
                 if section != "" {
-                    cards.push("</ul>\n")
+                    list.push("</ul>\n")
                 }
                 section = row.section.clone()
-                cards.push("<h2>${html_escape(section)}</h2>\n<ul class=\"cards\">\n")
+                list.push("<h2>${html_escape(section)}</h2>\n<ul class=\"rows\">\n")
             }
-            cards.push("""
-<li><a class="card" data-lesson="${lesson.name}" href="${lesson.name}/">
-<span class="number">${lesson.number}</span> <strong>${html_escape(short_title(lesson))}</strong> <span class="state"></span>
-${markdown(row.learn)}</a></li>
-""")
+            list.push(lesson_row(lesson, row.learn, ""))
         }
     }
-    page("Lessons · Bloodlings", "lessons/", "../", """
-<h1>Lessons</h1>
-<p>The course has ${lessons.len()} exercises. Each exercise teaches one idea. The last section has projects: whole programs that you finish and then use.</p>
-<p class="progress">${continue_link(lessons, "")} <span class="count" hidden><progress max="${lessons.len()}" value="0" aria-label="Lessons done"></progress> <span></span></span></p>
-$cards</ul>
+    page("Bloodlings exercises", "lessons/", "../", """
+<h1>Exercises</h1>
+<p class="progress">${continue_link(lessons, "")} <span class="count" hidden></span></p>
+$list</ul>
 ${markdown(between(readme, "## Build next", "## How the repository works"))}
 """)
 }
 
-fn lesson_page(lesson: Lesson, section: str, failure: str, hint: str, prev: str, next: str) -> str {
-    let nav = ""
-    if prev != "" {
-        nav.push("<a href=\"../$prev/\">← $prev</a>")
-    }
-    nav.push("<a href=\"../\">All lessons</a>")
-    if next != "" {
-        nav.push("<a href=\"../$next/\">$next →</a>")
-    }
-    page("${lesson.title} · Bloodlings", "lessons/${lesson.name}/", "../../", """
-<p class="crumb">${html_escape(section)}</p>
-<h1>${html_escape(lesson.title)}</h1>
+// `prev` and `next` are links, or "" at each end of the course.
+fn lesson_page(lesson: Lesson, failure: str, hint: str, prev: str, next: str) -> str {
+    let title = "${plain_number(lesson)}: ${short_title(lesson)}"
+    page("Bloodlings exercise $title", "lessons/${lesson.name}/", "../../", """
+<h1>${html_escape("Exercise $title")}</h1>
 <div class="prose">
 ${markdown(lesson.about)}
 </div>
-<h2>The exercise</h2>
 <pre class="code" data-lesson="${lesson.name}"><code>${highlight(lesson.code)}</code></pre>
-<h2>The failure</h2>
-<p>Blood prints this before you fix the exercise. The line numbers are for the <a href="$GITHUB/blob/main/exercises/${lesson.name}.blood">full file</a>, which starts with the explanation above.</p>
+<h2>Output before your fix</h2>
+<p>The line numbers are for the <a href="$GITHUB/blob/main/exercises/${lesson.name}.blood">full file</a>.</p>
 <pre class="failure">${html_escape(failure)}</pre>
-<h2>Check your fix</h2>
-<p>Try your fix in the editor. Then copy it into <code>exercises/${lesson.name}.blood</code> and run <code>./bloodlings run ${lesson.number}</code>.
-You must <a href="../../install/">install Blood and the course</a> first.</p>
 <details class="hint"><summary>Show the hint</summary>
 <pre>${html_escape(hint)}</pre>
 </details>
-<p class="done" hidden><button type="button" data-done="${lesson.name}" aria-pressed="false">Mark as done</button></p>
-<nav class="pager">$nav</nav>
+<h2>Check your fix</h2>
+<p><a href="../../install/">Install Blood and the course</a>. Then copy your code into <code>exercises/${lesson.name}.blood</code> and run <code>./bloodlings run ${lesson.number}</code>.</p>
+<p hidden><button type="button" class="button" data-done="${lesson.name}">Mark as done</button></p>
+<nav class="pager" aria-label="Exercises">$prev$next</nav>
 <script type="module" src="../../editor.js"></script>
 """)
 }
@@ -297,15 +302,6 @@ fn names_in(dir: str) -> Vec<str> needs { std.sys.Fs } fails { std.sys.IoError }
     }
     names.sort()
     names
-}
-
-fn section_of(rows: Vec<Row>, name: str) -> str {
-    for row in rows {
-        if row.name == name {
-            return row.section.clone()
-        }
-    }
-    ""
 }
 
 // The environment of this process, without `BLOOD_TOOLCHAIN_ACTIVE`.
@@ -356,7 +352,7 @@ fn build(root: str) -> Option<u64> needs { std.sys.Fs, std.sys.Process, std.sys.
     let readme = std.sys.Fs.read_text("$root/README.md")?
     std.sys.Fs.make_dir_all("$dist/install")?
     std.sys.write_text("$dist/install/index.html", install_page(readme))?
-    std.sys.write_text("$dist/404.html", page("Not found · Bloodlings", "404.html", "/", "<h1>Not found</h1>\n<p><a href=\"/\">Go to the home page</a>.</p>\n"))?
+    std.sys.write_text("$dist/404.html", page("Page not found", "404.html", "/", "<h1>Page not found</h1>\n<p><a href=\"/\">Go to the home page</a>.</p>\n"))?
 
     let rows = curriculum_rows(readme)
     let names = names_in("$root/exercises")?
@@ -371,10 +367,10 @@ fn build(root: str) -> Option<u64> needs { std.sys.Fs, std.sys.Process, std.sys.
         let name = names[i]
         let .Some(failure) = failure_of(root, name)? else { return .None }
         let hint = std.sys.Fs.read_text("$root/hints/$name.txt")?
-        let prev = if i > 0 { names[i - 1].clone() } else { "" }
-        let next = if i + 1 < names.len() { names[i + 1].clone() } else { "" }
+        let prev = if i > 0 { "<a rel=\"prev\" href=\"../${names[i - 1]}/\">← ${html_escape(short_title(lessons[i - 1]))}</a>" } else { "" }
+        let next = if i + 1 < names.len() { "<a rel=\"next\" href=\"../${names[i + 1]}/\">${html_escape(short_title(lessons[i + 1]))} →</a>" } else { "" }
         std.sys.Fs.make_dir_all("$dist/lessons/$name")?
-        std.sys.write_text("$dist/lessons/$name/index.html", lesson_page(lessons[i], section_of(rows, name), failure, hint, prev, next))?
+        std.sys.write_text("$dist/lessons/$name/index.html", lesson_page(lessons[i], failure, hint, prev, next))?
     }
     .Some(names.len())
 }

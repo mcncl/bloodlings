@@ -7,11 +7,9 @@ const isDone = (name) => localStorage.getItem(doneKey(name)) !== null;
 const isStarted = (name) => localStorage.getItem(`bloodlings:${name}`) !== null;
 
 function render() {
-  for (const card of document.querySelectorAll(".card[data-lesson]")) {
-    const name = card.dataset.lesson;
-    const state = isDone(name) ? "done" : isStarted(name) ? "started" : "";
-    card.dataset.state = state;
-    card.querySelector(".state").textContent = { done: "✓ Done", started: "Started" }[state] ?? "";
+  for (const row of document.querySelectorAll(".row[data-lesson]")) {
+    const name = row.dataset.lesson;
+    row.querySelector(".state").textContent = isDone(name) ? "✓ Done" : isStarted(name) ? "Started" : "";
   }
 
   // Continue at the first lesson that is not done, as the runner does.
@@ -24,21 +22,20 @@ function render() {
     link.hidden = !next;
     if (next) {
       link.href = link.getAttribute("href").replace(/[^/]+\/$/, `${next}/`);
-      link.textContent = begun ? `Continue with exercise ${next.slice(0, 2)}` : "Start the course";
+      link.textContent = begun ? `Continue to exercise ${Number(next.slice(0, 2))}` : "Start the course";
     }
     const count = document.querySelector(".count");
     if (count) {
       count.hidden = !begun;
-      count.querySelector("progress").value = done;
-      count.querySelector("span").textContent = `${done} of ${names.length} done`;
+      count.textContent = `${done} of ${names.length} done`;
     }
   }
 
   const button = document.querySelector("button[data-done]");
   if (button) {
     const done = isDone(button.dataset.done);
-    button.setAttribute("aria-pressed", String(done));
-    button.textContent = done ? "✓ Done" : "Mark as done";
+    button.classList.toggle("quiet", done);
+    button.textContent = done ? "Mark as not done" : "Mark as done";
     button.parentElement.hidden = false;
   }
 }
