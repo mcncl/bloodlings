@@ -176,7 +176,7 @@ fn page(title: str, path: str, prefix: str, body: str) -> str {
 <main>
 $body
 </main>
-<footer><a href="https://github.com/anomalyco/blood">Blood</a> is pre-alpha, so its syntax can change. This course uses Blood 0.0.22.</footer>
+<footer><a href="https://github.com/anomalyco/blood">Blood</a> is pre-alpha, so its syntax can change. This course uses Blood 0.0.23.</footer>
 </body>
 </html>
 """

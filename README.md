@@ -11,7 +11,7 @@ It follows the model of [Ziglings](https://codeberg.org/ziglings/exercises) and 
 You can edit the exercises online at [bloodlings.dev](https://bloodlings.dev). To run your code, follow the steps below.
 
 > [!WARNING]
-> Blood is pre-alpha, so its syntax can change. This course uses Blood 0.0.22.
+> Blood is pre-alpha, so its syntax can change. This course uses Blood 0.0.23.
 
 ## Before you start
 
