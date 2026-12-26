@@ -48,6 +48,61 @@ fn say(text: str) needs { std.sys.Stdio } fails { std.sys.IoError } {
     std.sys.Stdio.write_out("$text\n")?
 }
 
+// True when output goes to a terminal that can show colour.
+fn colour_on() -> bool needs { std.sys.Env, std.sys.Stdio } {
+    colour_allowed(std.sys.Env.var("NO_COLOR"), std.sys.Env.var("TERM"), std.sys.Stdio.is_tty(1))
+}
+
+// A non-empty NO_COLOR (https://no-color.org) or TERM=dumb turns colour off.
+fn colour_allowed(no_color: Option<str>, term: Option<str>, tty: bool) -> bool {
+    if no_color is .Some(v) {
+        if v.len() > 0 {
+            return false
+        }
+    }
+    if term is .Some(t) {
+        if t == "dumb" {
+            return false
+        }
+    }
+    tty
+}
+
+// ANSI styles for `paint`.
+const RED: str = "31"
+const GREEN: str = "32"
+const YELLOW: str = "33"
+const CYAN: str = "36"
+const BOLD: str = "1"
+const DIM: str = "2"
+
+// `text` in the ANSI style `code` when `on` is true, else `text` unchanged.
+fn paint(on: bool, code: str, text: str) -> str {
+    if on && text.len() > 0 { "\u{1b}[${code}m$text\u{1b}[0m" } else { text.clone() }
+}
+
+// The output of `blood test` with its errors, locations and hints in colour.
+fn highlight(on: bool, output: str) -> str {
+    if !on {
+        return output.clone()
+    }
+    let out = ""
+    for line in output.lines() {
+        let t = line.trim()
+        if t.starts_with("fail ") || t.starts_with("refused ") {
+            out.push(paint(on, RED, line))
+        } else if t.starts_with("-->") {
+            out.push(paint(on, CYAN, line))
+        } else if t.starts_with("hint:") {
+            out.push(paint(on, YELLOW, line))
+        } else {
+            out.push(line)
+        }
+        out.push("\n")
+    }
+    out
+}
+
 // The environment of this process, without `BLOOD_TOOLCHAIN_ACTIVE`.
 // `blood run` sets that variable for the runner. A child `blood` that has it ignores the pin in
 // package.blood and runs as the `blood` on PATH, which can be a newer release than the pin.
@@ -109,17 +164,18 @@ fn clean_output(text: str) -> str {
     out
 }
 
-fn progress_bar(done: u64, total: u64) -> str {
+fn progress_bar(on: bool, done: u64, total: u64) -> str {
     let width: u64 = 30
-    let bar = ""
+    let filled = ""
+    let empty = ""
     for i in 0..width {
         if i * total < done * width {
-            bar.push("#")
+            filled.push("#")
         } else {
-            bar.push("-")
+            empty.push("-")
         }
     }
-    "Progress: [$bar] $done/$total"
+    "Progress: [${paint(on, GREEN, filled)}${paint(on, DIM, empty)}] $done/$total"
 }
 
 // The names that `key` selects. A number such as 7 selects the name that starts with "07_".
@@ -172,21 +228,22 @@ fn first_failure(root: str) -> Option<(str, Outcome, u64)> needs { std.sys.Fs, s
 
 // Check the exercises in order. Give true when all of them pass.
 fn next(root: str, watching: bool) -> bool needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
+    let on = colour_on()
     let total = names_in("$root/exercises")?.len()
     let .Some((name, outcome, done)) = first_failure(root)? else {
-        say(progress_bar(total, total))?
-        say("All exercises pass. Well done! For more to build, see \"Build next\" in README.md.")?
+        say(progress_bar(on, total, total))?
+        say("${paint(on, GREEN, "All exercises pass. Well done!")} For more to build, see \"Build next\" in README.md.")?
         return true
     }
-    say("\n✗ $name does not pass yet.\n")?
-    std.sys.Stdio.write_out(outcome.output)?
-    say(progress_bar(done, total))?
+    say("\n${paint(on, RED, "✗ $name does not pass yet.")}\n")?
+    std.sys.Stdio.write_out(highlight(on, outcome.output))?
+    say(progress_bar(on, done, total))?
     if watching {
-        say("Edit exercises/$name.blood and save it.")?
+        say("Edit ${paint(on, BOLD, "exercises/$name.blood")} and save it.")?
     } else {
-        say("Edit exercises/$name.blood, then run ./bloodlings again.")?
+        say("Edit ${paint(on, BOLD, "exercises/$name.blood")}, then run ./bloodlings again.")?
     }
-    say("If you are stuck, run ./bloodlings hint.")?
+    say(paint(on, DIM, "If you are stuck, run ./bloodlings hint."))?
     false
 }
 
@@ -225,7 +282,7 @@ fn hint(root: str, key: Option<str>) -> u8 needs { std.sys.Fs, std.sys.Process, 
         }
         found
     }
-    say("Hint for $name:\n")?
+    say("${paint(colour_on(), BOLD, "Hint for $name:")}\n")?
     std.sys.Stdio.write_out(std.sys.Fs.read_text("$root/hints/$name.txt")?)?
     0
 }
@@ -233,18 +290,20 @@ fn hint(root: str, key: Option<str>) -> u8 needs { std.sys.Fs, std.sys.Process, 
 fn run_one(root: str, key: str) -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
     let .Some(name) = find_exercise(root, key)? else { return 2 }
     let outcome = test_file(root, exercise_path(root, name), name)?
+    let on = colour_on()
     if outcome.passed {
-        say("✓ $name passes.")?
+        say(paint(on, GREEN, "✓ $name passes."))?
         return 0
     }
-    say("✗ $name does not pass yet.\n")?
-    std.sys.Stdio.write_out(outcome.output)?
+    say("${paint(on, RED, "✗ $name does not pass yet.")}\n")?
+    std.sys.Stdio.write_out(highlight(on, outcome.output))?
     1
 }
 
 fn list(root: str) needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
+    let on = colour_on()
     for name in names_in("$root/exercises")? {
-        let mark = if test_file(root, exercise_path(root, name), name)?.passed { "✓" } else { "✗" }
+        let mark = if test_file(root, exercise_path(root, name), name)?.passed { paint(on, GREEN, "✓") } else { paint(on, RED, "✗") }
         say("$mark $name")?
     }
 }
@@ -285,6 +344,9 @@ fn curriculum(readme: str) -> Vec<str> {
 // For CI: each exercise fails as shipped, its solution passes, it has a hint,
 // and the README curriculum lists it.
 fn check(root: str) -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
+    let on = colour_on()
+    let ok = paint(on, GREEN, "✓")
+    let bad = paint(on, RED, "✗")
     say(blood(root, ["--version"])?.stdout.trim())?
     let exercises = names_in("$root/exercises")?
     let solutions = names_in("$root/solutions")?
@@ -292,42 +354,42 @@ fn check(root: str) -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.
     let listed = curriculum(std.sys.Fs.read_text("$root/README.md")?)
     for name in exercises {
         if !listed.contains(name) {
-            say("✗ $name: the README curriculum does not list it")?
+            say("$bad $name: the README curriculum does not list it")?
             problems += 1
         }
     }
     for name in listed {
         if !exercises.contains(name) {
-            say("✗ $name: the README curriculum lists it, but exercises/$name.blood is missing")?
+            say("$bad $name: the README curriculum lists it, but exercises/$name.blood is missing")?
             problems += 1
         }
     }
     for name in exercises {
         if !std.sys.Fs.exists("$root/hints/$name.txt")? {
-            say("✗ $name: hints/$name.txt is missing")?
+            say("$bad $name: hints/$name.txt is missing")?
             problems += 1
         }
         if !solutions.contains(name) {
-            say("✗ $name: solutions/$name.blood is missing")?
+            say("$bad $name: solutions/$name.blood is missing")?
             problems += 1
             continue
         }
         if test_file(root, exercise_path(root, name), name)?.passed {
-            say("✗ $name: the exercise passes as shipped, but it must fail")?
+            say("$bad $name: the exercise passes as shipped, but it must fail")?
             problems += 1
         }
         let solved = test_file(root, "$root/solutions/$name.blood", name)?
         if solved.passed {
-            say("✓ $name")?
+            say("$ok $name")?
         } else {
-            say("✗ $name: the solution does not pass")?
-            std.sys.Stdio.write_out(solved.output)?
+            say("$bad $name: the solution does not pass")?
+            std.sys.Stdio.write_out(highlight(on, solved.output))?
             problems += 1
         }
     }
     for name in solutions {
         if !exercises.contains(name) {
-            say("✗ $name: the solution has no exercise")?
+            say("$bad $name: the solution has no exercise")?
             problems += 1
         }
     }
@@ -335,7 +397,7 @@ fn check(root: str) -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.
     for manifest in ["runner/package.blood", "site/package.blood"] {
         let pin = toolchain_pin(std.sys.Fs.read_text("$root/$manifest")?)
         if pin != course_pin {
-            say("✗ package.blood pins $course_pin, but $manifest pins $pin")?
+            say("$bad package.blood pins $course_pin, but $manifest pins $pin")?
             problems += 1
         }
     }

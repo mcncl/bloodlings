@@ -27,9 +27,26 @@ test "toolchain_pin reads the pinned version" {
 }
 
 test "progress_bar fills in proportion" {
-    assert progress_bar(0, 60) == "Progress: [------------------------------] 0/60"
-    assert progress_bar(30, 60) == "Progress: [###############---------------] 30/60"
-    assert progress_bar(60, 60) == "Progress: [##############################] 60/60"
+    assert progress_bar(false, 0, 60) == "Progress: [------------------------------] 0/60"
+    assert progress_bar(false, 30, 60) == "Progress: [###############---------------] 30/60"
+    assert progress_bar(false, 60, 60) == "Progress: [##############################] 60/60"
+}
+
+test "colour wraps only the styled parts and is plain when off" {
+    let output = "name (depth 0, Direct) native\n  fail cases=1: boom\nrefused x: bad\nfailed=1\n  --> exercises/01_hello.blood:3:1\n  hint: fix it\n"
+    assert highlight(false, output) == output
+    assert highlight(true, output) == "name (depth 0, Direct) native\n\u{1b}[31m  fail cases=1: boom\u{1b}[0m\n\u{1b}[31mrefused x: bad\u{1b}[0m\nfailed=1\n\u{1b}[36m  --> exercises/01_hello.blood:3:1\u{1b}[0m\n\u{1b}[33m  hint: fix it\u{1b}[0m\n"
+    assert progress_bar(true, 1, 2) == "Progress: [\u{1b}[32m###############\u{1b}[0m\u{1b}[2m---------------\u{1b}[0m] 1/2"
+    assert progress_bar(true, 2, 2) == "Progress: [\u{1b}[32m##############################\u{1b}[0m] 2/2"
+}
+
+test "colour needs a terminal and turns off for NO_COLOR or TERM=dumb" {
+    assert colour_allowed(.None, .Some("xterm-256color"), true)
+    assert !colour_allowed(.None, .Some("xterm-256color"), false)
+    assert !colour_allowed(.Some("1"), .Some("xterm-256color"), true)
+    assert colour_allowed(.Some(""), .Some("xterm-256color"), true)
+    assert !colour_allowed(.None, .Some("dumb"), true)
+    assert colour_allowed(.None, .None, true)
 }
 
 test "curriculum reads only the numbered rows of the curriculum tables" {
