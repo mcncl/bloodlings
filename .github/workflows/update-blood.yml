@@ -29,8 +29,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # `local` ignores the pin and reports the latest release, which the installer made the default.
-          new=$(BLOOD_TOOLCHAIN=local blood --version | awk '{print $2}')
+          # `local` ignores the pin so `--version`, `pkg update` and `rewrite` use the newly installed release even across a minimum-pin bump.
+          export BLOOD_TOOLCHAIN=local
+          new=$(blood --version | awk '{print $2}')
           old=$(sed -n 's/^ *toolchain: "\([0-9.]*\)".*/\1/p' package.blood)
           branch="blood-$new"
           if [ "$new" = "$old" ] || git ls-remote --exit-code --heads origin "$branch"; then
@@ -40,12 +41,30 @@ jobs:
           sed -i "s/${old//./\\.}/$new/g" package.blood runner/package.blood site/package.blood site/main.blood README.md
           blood pkg update
           (cd site && blood pkg update)
+          rewrite_notes=""
+          for dir in runner site; do
+            if output=$(cd "$dir" && blood rewrite --no-color --to "$new" --from "$old" --apply --allow-dirty 2>&1); then
+              echo "=== blood rewrite ($dir/) ==="
+              echo "$output"
+              if [ -n "$output" ] && [ "$output" != "0 files changed." ]; then
+                rewrite_notes="${rewrite_notes}"$'\n\n'"### \`$dir/\`"$'\n\n'"\`\`\`text"$'\n'"${output}"$'\n'"\`\`\`"
+              fi
+            else
+              status=$?
+              echo "::warning::blood rewrite in $dir/ exited with status $status"
+              echo "$output"
+              rewrite_notes="${rewrite_notes}"$'\n\n'"### \`$dir/\` (exit $status)"$'\n\n'"\`\`\`text"$'\n'"${output}"$'\n'"\`\`\`"
+            fi
+          done
           git switch -c "$branch"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -am "Update Blood to $new"
           git push origin "$branch"
-          gh pr create --base main --head "$branch" --title "Update Blood to $new" \
-            --body "Blood $new is available. CI checks the exercises on it. [Release notes](https://github.com/anomalyco/blood/releases/tag/v$new)."
+          body="Blood $new is available. CI checks the exercises on it. Read the [release notes](https://github.com/anomalyco/blood/releases/tag/v$new), [UPGRADE.md](https://github.com/anomalyco/blood/releases/download/v$new/UPGRADE.md) and [api-diff.txt](https://github.com/anomalyco/blood/releases/download/v$new/api-diff.txt)."
+          if [ -n "$rewrite_notes" ]; then
+            body="${body}"$'\n\n'"## Migration notes${rewrite_notes}"
+          fi
+          gh pr create --base main --head "$branch" --title "Update Blood to $new" --body "$body"
           # A push with the workflow token does not start CI, so start it here.
           gh workflow run ci.yml --ref "$branch"
