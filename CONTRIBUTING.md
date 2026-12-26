@@ -43,28 +43,53 @@ Write comments, hints and documentation in [ASD-STE100](https://www.asd-ste100.o
 ## Change the Blood version
 
 Each day, the `Update Blood` workflow opens a pull request when there is a new Blood release.
+Before you change the version by hand, read the upgrade notes:
+
+- Run `blood guide upgrading` for the upgrade order and command flags.
+- Read `UPGRADE.md` and `api-diff.txt` in the Blood release assets or the toolchain's `share/migrations/` folder.
+
 To change the version by hand:
 
-1. Change `toolchain` in `package.blood`, `runner/package.blood` and `site/package.blood`.
-2. Update the version text in `site/main.blood` and `README.md`.
-3. Update both lock files:
+1. If the new release raises the minimum `toolchain` pin, export `BLOOD_TOOLCHAIN=local` before you run `blood`:
+
+   ```zsh
+   export BLOOD_TOOLCHAIN=local
+   ```
+
+2. Change `toolchain` in `package.blood`, `runner/package.blood` and `site/package.blood`.
+3. Update the version text in `site/main.blood` and `README.md`.
+4. Update both lock files:
 
    ```zsh
    blood pkg update
    (cd site && blood pkg update)
    ```
 
-4. Run the checks:
+5. Run the bundled migrations in `runner/` and `site/`:
 
    ```zsh
-   (cd runner && blood test)
-   ./bloodlings check
-   (cd site && blood test && blood run)
+   (cd runner && blood rewrite --to <new> --from <old> --apply --allow-dirty)
+   (cd site && blood rewrite --to <new> --from <old> --apply --allow-dirty)
    ```
 
-5. Fix each exercise, solution or site file that fails.
+   Omit `--apply` to preview changes first.
+   Review any migration notes that `blood rewrite` prints.
+   `blood rewrite` skips hidden folders such as `.bloodlings/current/`, so it does not change exercises or solutions.
 
-CI runs those checks on every push and pull request.
+6. Run the checks:
+
+   ```zsh
+   (cd runner && blood check && blood test)
+   ./bloodlings check
+   (cd site && blood check && blood test && blood run)
+   ```
+
+   `blood test` checks only code that tests reach.
+   Use `blood check` or `blood build` to catch errors in untested `main()` functions, including project solutions in `.bloodlings/current/`.
+
+7. Fix each runner, exercise, solution or site file that fails.
+
+CI runs the runner tests, `./bloodlings check` and the site build on every push and pull request.
 
 ## Build the site
 
