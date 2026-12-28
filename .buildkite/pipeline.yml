@@ -25,3 +25,24 @@ steps:
       blood test
       echo "+++ Build the site"
       blood run
+    artifact_paths: "site/dist/**/*"
+
+  - label: ":cloudflare: Deploy bloodlings.dev"
+    key: deploy
+    if: build.branch == "main" && build.pull_request.id == null
+    depends_on: [exercises, site]
+    timeout_in_minutes: 10
+    concurrency: 1
+    concurrency_group: bloodlings/deploy
+    # Wrangler needs Node.js, which the CI image does not have. upload.sh builds DEPLOY_IMAGE from Dockerfile.deploy.
+    image: "${DEPLOY_IMAGE}"
+    # Wrangler reads both secrets from the job's environment.
+    secrets:
+      - CLOUDFLARE_API_TOKEN
+      - CLOUDFLARE_ACCOUNT_ID
+    command: |
+      echo "--- Download the site"
+      buildkite-agent artifact download "site/dist/*" . --step site
+      echo "+++ Deploy to Cloudflare Workers"
+      # A Worker with only static files needs Wrangler 4.
+      npx --yes wrangler@4 deploy
