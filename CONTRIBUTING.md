@@ -16,6 +16,7 @@ First, [install Blood](README.md#install-blood) and clone the repository.
 | `package.blood` | The package manifest. It pins the Blood version. |
 | `package.lock` | The exact versions of the packages. |
 | `wrangler.jsonc` | The Cloudflare Workers settings for the site. |
+| `.buildkite/` | The Buildkite pipelines, the CI image and the daily Blood update. |
 
 The runner copies one exercise at a time into `.bloodlings/current/` and runs `blood test`.
 `package.blood` loads only that folder, because a syntax error in any loaded file stops the whole package.
@@ -42,7 +43,8 @@ Write comments, hints and documentation in [ASD-STE100](https://www.asd-ste100.o
 
 ## Change the Blood version
 
-Each day, the `Update Blood` workflow opens a pull request when there is a new Blood release.
+Each day, a scheduled Buildkite build runs `.buildkite/update-blood.sh`. It opens a pull request when there is a new Blood release.
+To run it now, start a Buildkite build of `main` with the environment variable `UPDATE_BLOOD=1`.
 Before you change the version by hand, read the upgrade notes:
 
 - Run `blood guide upgrading` for the upgrade order and command flags.
@@ -89,7 +91,8 @@ To change the version by hand:
 
 7. Fix each runner, exercise, solution or site file that fails.
 
-CI runs the runner tests, `./bloodlings check` and the site build on every push and pull request.
+Buildkite runs the runner tests, `./bloodlings check` and the site build on every push and pull request.
+A maintainer must approve the build of a pull request from a fork.
 
 ## Build the site
 
@@ -114,5 +117,5 @@ blood run
 ```
 
 `blood pkg fetch` downloads the site packages. `blood test` runs the site tests. `blood run` writes the site to `site/dist/`.
-Each push to `main` builds the site and deploys it to Cloudflare Workers.
-The deploy needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
+When the tests pass on a push to `main`, Buildkite deploys the site to Cloudflare Workers.
+The deploy needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` Buildkite secrets.

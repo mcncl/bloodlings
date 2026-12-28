@@ -1,0 +1,14 @@
+# .buildkite/upload.sh uploads this file instead of pipeline.yml when UPDATE_BLOOD=1.
+image: "${CI_IMAGE}"
+
+agents:
+  queue: linux-medium
+
+steps:
+  - label: ":drop_of_blood: Update Blood"
+    key: update-blood
+    timeout_in_minutes: 20
+    command: .buildkite/update-blood.sh
+    # Give this secret an access policy for main, because any code in the job can read it.
+    secrets:
+      - GH_TOKEN
