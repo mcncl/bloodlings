@@ -109,8 +109,8 @@ fn Game.place_in_trail(g: Game, cell: Cell) -> Option<u64> {
 }
 
 // The blood is fresh behind the head, and dries darker towards the end.
-fn trail_color(place: u64, len: u64) -> tui.Color {
-    tui.Color.tint(tui.Color.hex(0xd82f33), tui.Color.hex(0x4a1016), (place * 255 / len).to_u8())
+fn trail_color(place: u64, len: u64) -> ui.tokens.PackedColor {
+    ui.tokens.PackedColor.tint(.hex(0xd82f33), .hex(0x4a1016), (place * 255 / len).to_u8())
 }
 
 // The last three cells break up: "▓▓", then "▒▒", then "░░" at the end.
@@ -121,11 +121,11 @@ fn trail_text(place: u64, len: u64) -> str {
 
 // Draw one cell. It is two characters wide, so that it looks square.
 fn draw_cell(g: Game, cell: Cell, mut v: tui.View<Msg>) {
-    let clay = tui.Color.hex(0xff6b5e)
+    let clay = ui.tokens.PackedColor.hex(0xff6b5e)
     if g.place_in_trail(cell) is .Some(place) {
         if place == 0 {
             let eyes = if g.phase == .Lost { "××" } else { "••" }
-            v.span(eyes, .{ foreground: tui.Color.hex(0x1a0507), background: clay, bold: true })
+            v.span(eyes, .{ foreground: .hex(0x1a0507), background: clay, bold: true })
         } else {
             v.span(trail_text(place, g.body.len()), .{ foreground: trail_color(place, g.body.len()) })
         }
@@ -139,7 +139,7 @@ fn draw_cell(g: Game, cell: Cell, mut v: tui.View<Msg>) {
 fn draw(g: Game, mut v: tui.View<Msg>) {
     v.col(tui.Box { padding: .all(1), align: .Start }) { mut v =>
         v.text("Blood trail   Drops: ${g.score()}", .{ bold: true })
-        v.col(tui.Box { border: .Rounded, border_color: tui.Color.hex(0x6b3a42) }) { mut v =>
+        v.col(tui.Box { border: .Rounded, border_color: .hex(0x6b3a42) }) { mut v =>
             for y in 0..HEIGHT {
                 v.rich { mut v =>
                     for x in 0..WIDTH {
