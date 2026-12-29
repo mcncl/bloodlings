@@ -9,7 +9,7 @@
 //
 // `t.draw<T>()` gives a value of type `T`. The closure gives `true` when the rule holds.
 // On a failure, `verify` shrinks the draws and prints them with a replay token.
-// This course adds `verify` as a test dependency in `package.blood`.
+// This course adds `verify` as a dependency in `package.blood`.
 //
 // ZigZag encoding maps signed numbers to unsigned ones: 0, -1, 1, -2 become 0, 1, 2, 3.
 // The test fails. Fix `zigzag_decode` so that each number comes back unchanged.
