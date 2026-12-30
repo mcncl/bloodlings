@@ -1,0 +1,35 @@
+// Exercise 13: Splitting text
+//
+// Programs often read text one part at a time:
+//
+//   - `text.lines()` gives a vector with each line.
+//   - `line.split(",")` gives a vector with the parts between the commas.
+//   - `part.trim()` gives the text without the spaces at its start and end.
+//   - `line.starts_with("#")` and `line.contains("tea")` look for text.
+//
+// The test fails. A line can hold more than one item, with commas between the items.
+// Fix `items` so that it adds each item, without spaces around it.
+
+namespace splitting_text
+
+// The items in a shopping list. A line that starts with '#' is a note, not an item.
+fn items(text: str) -> Vec<str> {
+    let out: Vec<str> = []
+    for line in text.lines() {
+        if line.starts_with("#") {
+            continue
+        }
+        for part in line.split(",") {
+            out.push(part.trim())
+        }
+    }
+    out
+}
+
+test "items reads each item on each line" {
+    let list = items("# Saturday\ntea, milk\nbread\n")
+    assert list.len() == 3
+    assert list[0] == "tea"
+    assert list[1] == "milk"
+    assert list[2] == "bread"
+}

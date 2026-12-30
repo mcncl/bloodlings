@@ -1,0 +1,2 @@
+`to_seconds` ignores its second parameter, so it works only for whole minutes.
+Add `seconds` to the result.

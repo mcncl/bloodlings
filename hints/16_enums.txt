@@ -1,0 +1,3 @@
+Add `Amber` to the list of variants: `enum Light { Red, Green, Amber }`.
+The compiler then says that the `match` does not cover `.Amber`.
+Add an arm for it. The light after amber is `.Red`.

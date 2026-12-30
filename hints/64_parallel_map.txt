@@ -1,0 +1,2 @@
+Replace `[]` with a call to `std.tasks.par_map(xs)`.
+Put the closure after the call. It takes one number and gives its square: `{ x => x * x }`.

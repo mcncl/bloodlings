@@ -1,0 +1,2 @@
+`if` runs its block once at most.
+Use the same condition with `while`, so that the block runs until `rest` is 1.

@@ -1,0 +1,29 @@
+// Exercise 10: while loops
+//
+// `while condition { ... }` runs its block again and again, as long as the condition is true.
+// It checks the condition before each pass, so the block can run zero times.
+// Use `for` when you know what to count through. Use `while` when you do not know how many passes you need.
+//
+// `break` leaves a loop at once. `continue` starts the next pass.
+// `while true { ... }` runs until a `break` or a `return`.
+//
+// The test fails, because `halvings` halves the number only once. Fix it.
+
+namespace while_loops
+
+// How many times you can halve n before it becomes 1. A remainder is dropped, so half of 5 is 2.
+fn halvings(n: u64) -> u64 {
+    let rest = n
+    let count: u64 = 0
+    while rest > 1 {
+        rest = rest / 2
+        count += 1
+    }
+    count
+}
+
+test "halvings counts the steps down to 1" {
+    assert halvings(1) == 0
+    assert halvings(8) == 3
+    assert halvings(100) == 6
+}

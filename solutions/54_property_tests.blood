@@ -1,0 +1,40 @@
+// Exercise 54: Property tests with verify
+//
+// A property is a rule that must hold for every input. The `verify` package tries many inputs:
+//
+//     verify.property(seed: 494, trials: 200) { mut t =>
+//         let n = t.draw<i64>()
+//         rule_holds(n)
+//     }
+//
+// `t.draw<T>()` gives a value of type `T`. The closure gives `true` when the rule holds.
+// On a failure, `verify` shrinks the draws and prints them with a replay token.
+// This course adds `verify` as a dependency in `package.blood`.
+//
+// A common property is a round trip: convert a value, convert it back, and get the same value.
+// The first test passes, but it tries only one time. The property finds a time that breaks the rule.
+// In the output, `draws [1]` means that the rule fails for the time 1. Fix `to_seconds`.
+
+namespace property_tests
+
+// Whole minutes, and the seconds that are left.
+fn to_clock(seconds: u64) -> (u64, u64) {
+    (seconds / 60, seconds % 60)
+}
+
+fn to_seconds(minutes: u64, seconds: u64) -> u64 {
+    minutes * 60 + seconds
+}
+
+test "two minutes" {
+    let (minutes, seconds) = to_clock(120)
+    assert to_seconds(minutes, seconds) == 120
+}
+
+test "each time survives the round trip" {
+    verify.property(seed: 494, trials: 200) { mut t =>
+        let time = t.draw<u64>()
+        let (minutes, seconds) = to_clock(time)
+        to_seconds(minutes, seconds) == time
+    }
+}

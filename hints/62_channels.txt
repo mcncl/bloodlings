@@ -1,0 +1,2 @@
+The loop counts 1, 2 and 3, but it does nothing with `i`.
+Put `ch.send(i)` in the loop.

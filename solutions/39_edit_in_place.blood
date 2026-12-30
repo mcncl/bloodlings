@@ -1,0 +1,39 @@
+// Exercise 39: Edit in place
+//
+// A `mut` parameter also lets a function change the fields and the items inside a value:
+//
+//     fn Cart.rename(mut c: Cart, i: u64, name: str) {
+//         c.lines[i].name = name.clone()
+//     }
+//
+// A method that changes its value needs `mut` on its first parameter. The call stays `cart.rename(..)`.
+//
+// `for x in xs` only reads the items. `for x in mut xs` lets you change each item in the vector.
+//
+// This file does not compile. Fix `discount` so that it changes the cart.
+// The compiler shows two errors, and each one needs its own `mut`.
+
+namespace edit_in_place
+
+struct Line { name: str, price: u64 }
+
+struct Cart { lines: Vec<Line>, discounted: bool }
+
+// Take `amount` off the price of every line.
+fn Cart.discount(mut c: Cart, amount: u64) {
+    for l in mut c.lines {
+        l.price -= amount
+    }
+    c.discounted = true
+}
+
+test "discount changes every line in the cart" {
+    let cart = Cart {
+        lines: [Line { name: "tea", price: 4 }, Line { name: "milk", price: 3 }],
+        discounted: false,
+    }
+    cart.discount(1)
+    assert cart.discounted
+    assert cart.lines[0].price == 3
+    assert cart.lines[1].price == 2
+}
