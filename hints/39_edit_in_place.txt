@@ -1,0 +1,2 @@
+`discount` changes the cart, so its first parameter must be `mut c: Cart`.
+The loop changes the items, so it needs `mut` too: `for l in mut c.lines`.

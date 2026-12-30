@@ -1,0 +1,38 @@
+// Exercise 27: Default methods
+//
+// A function in a trait can have a body. Each type with the trait then gets that function:
+//
+//     trait Shape {
+//         fn area(s: Self) -> u64
+//         fn is_empty(s: Self) -> bool { s.area() == 0 }
+//     }
+//
+// The body can call the other functions of the trait.
+// An `impl` must give each function that has no body. It can also replace a default with its own version.
+//
+// This file does not compile, because `Dog` has no `greet`.
+// Do not change `Dog` or its `impl`. Give `greet` a default body in the trait.
+
+namespace default_methods
+
+trait Pet {
+    fn name(p: Self) -> str
+    fn greet(p: Self) -> str
+}
+
+struct Dog {}
+struct Cat {}
+
+impl Pet for Dog {
+    fn name(_d: Dog) -> str { "Rex" }
+}
+
+impl Pet for Cat {
+    fn name(_c: Cat) -> str { "Tom" }
+    fn greet(c: Cat) -> str { "${c.name()} ignores you." }
+}
+
+test "a pet says hello, unless it is a cat" {
+    assert Dog {}.greet() == "Rex says hello."
+    assert Cat {}.greet() == "Tom ignores you."
+}

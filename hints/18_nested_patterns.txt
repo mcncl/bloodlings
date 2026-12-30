@@ -1,0 +1,3 @@
+`_` hides the size, so both sizes get the same price.
+Use one arm for the small drinks: `.Tea(.Small) | .Coffee(.Small) => 2`.
+Then write a second arm for the large drinks.

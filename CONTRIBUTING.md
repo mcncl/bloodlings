@@ -29,6 +29,9 @@ Do not run `blood test` in the repository root yourself. It tests only the last 
 3. Write the working version in `solutions/NN_name.blood`. Change only the lines that the learner must fix.
 4. Write the hint in `hints/NN_name.txt`.
 5. Add the exercise to the curriculum in `README.md`.
+   If you add it in the middle, give new numbers to the exercises after it, and update each reference to them.
+   Do not change the part of a name after the number. The site uses it to keep each learner's progress and to redirect old links.
+   Add the old names to `site/old_lessons.txt`.
 6. Run the check:
 
    ```zsh

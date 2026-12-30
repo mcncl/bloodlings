@@ -1,0 +1,4 @@
+The error names `size`, but `size` is correct. It uses `Stack<T>`, and `Stack` has no `<T>` yet.
+Add `<T>` after the name of the struct, and change the field to `items: Vec<T>`.
+Then change `push` in the same way as `size`: `fn Stack.push<T>(mut s: Stack<T>, ..)`.
+The item `x` has the type `T`.

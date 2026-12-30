@@ -1,0 +1,31 @@
+// Exercise 16: Enums
+//
+// An `enum` is a type with a fixed set of values. Each value is a variant:
+//
+//     enum Coin { Heads, Tails }
+//
+// Write a variant with a dot, as in `.Heads`. Write `Coin.Heads` if Blood cannot find the type.
+// `match` finds the arm for a value, and gives the result of that arm.
+// `x is .Heads` is true when `x` is that variant.
+// An enum can have methods, as a struct can.
+//
+// This file does not compile. Traffic lights go from green to amber, and then to red.
+// Add the variant `Amber`. Then read the next error, and fix `next`.
+
+namespace enums
+
+enum Light { Red, Green, Amber }
+
+fn Light.next(l: Light) -> Light {
+    match l {
+        .Red => .Green,
+        .Green => .Amber,
+        .Amber => .Red,
+    }
+}
+
+test "the lights change in order" {
+    assert Light.Red.next() is .Green
+    assert Light.Green.next() is .Amber
+    assert Light.Amber.next() is .Red
+}

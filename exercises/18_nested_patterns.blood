@@ -1,0 +1,32 @@
+// Exercise 18: Nested patterns
+//
+// A pattern can go inside another pattern. If a variant holds an enum, you can match both at once:
+//
+//     .Tea(.Large) => "a large tea",
+//
+// `_` fits every value, so `.Tea(_)` fits a tea of any size.
+// `|` joins patterns that share one arm: `.Tea(_) | .Coffee(_) => "a hot drink"`.
+//
+// The test fails. A large tea or coffee must cost 3, and a small one must cost 2.
+// Fix `price`.
+
+namespace nested_patterns
+
+enum Size { Small, Large }
+
+enum Drink { Water, Tea(Size), Coffee(Size) }
+
+fn price(d: Drink) -> u64 {
+    match d {
+        .Water => 0,
+        .Tea(_) | .Coffee(_) => 2,
+    }
+}
+
+test "large hot drinks cost more" {
+    assert price(.Water) == 0
+    assert price(.Tea(.Small)) == 2
+    assert price(.Coffee(.Small)) == 2
+    assert price(.Tea(.Large)) == 3
+    assert price(.Coffee(.Large)) == 3
+}

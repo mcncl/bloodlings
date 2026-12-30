@@ -1,0 +1,3 @@
+Add a body after `fn greet(p: Self) -> str` in the trait.
+The body can call `p.name()`, because each `Pet` has a name.
+For example: `{ "${p.name()} says hello." }`.

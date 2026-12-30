@@ -195,9 +195,9 @@ fn home_page(lessons: Vec<Lesson>, sample: str) -> str {
     let picks = ""
     for lesson in lessons {
         let learn = match lesson.name {
-            "23_fails" => "A function that can fail lists its errors in its signature.",
-            "38_needs" => "If a function uses files, the clock or the network, its signature must say so.",
-            "45_seeded_tests" => "Blood can generate test input, then shrink a failure to a small example.",
+            "30_fails" => "A function that can fail lists its errors in its signature.",
+            "46_needs" => "If a function uses files, the clock or the network, its signature must say so.",
+            "53_seeded_tests" => "Blood can generate test input, then shrink a failure to a small example.",
             _ => "",
         }
         if learn != "" {
@@ -292,6 +292,20 @@ ${markdown(lesson.about)}
 """)
 }
 
+// Redirects from the old address of each exercise that has a new number, in the format of Cloudflare's `_redirects` file.
+// The part of the name after the number does not change, so it finds the new address.
+fn redirects(old_names: str, names: Vec<str>) -> str {
+    let out = ""
+    for old in old_names.lines() {
+        for name in names {
+            if name[2..] == old[2..] && name != old {
+                out.push("/lessons/$old /lessons/$name/ 301\n/lessons/$old/ /lessons/$name/ 301\n")
+            }
+        }
+    }
+    out
+}
+
 // The names of the `.blood` files in `dir`, without the extension, in order.
 fn names_in(dir: str) -> Vec<str> needs { std.sys.Fs } fails { std.sys.IoError } {
     let names: Vec<str> = []
@@ -356,6 +370,7 @@ fn build(root: str) -> Option<u64> needs { std.sys.Fs, std.sys.Process, std.sys.
 
     let rows = curriculum_rows(readme)
     let names = names_in("$root/exercises")?
+    std.sys.write_text("$dist/_redirects", redirects(std.sys.Fs.read_text("$root/site/old_lessons.txt")?, names))?
     let lessons: Vec<Lesson> = []
     for name in names {
         lessons.push(parse_lesson(name, std.sys.Fs.read_text("$root/exercises/$name.blood")?))

@@ -1,0 +1,40 @@
+// Exercise 29: Generic structs
+//
+// A struct can have a type parameter too. `Vec<T>` and `Option<T>` work in this way.
+//
+//     struct Pair<T> { left: T, right: T }
+//
+// A method of a generic struct names the parameter after the method name:
+//
+//     fn Pair.count<T>(p: Pair<T>) -> u64 { 2 }
+//
+// `mut s` lets `push` change the stack, and `move x` lets the stack keep the item.
+// Exercises 38 and 40 explain them.
+//
+// This file does not compile. The stack holds only numbers.
+// Make `Stack` and `push` generic, so that a stack can hold items of any type.
+
+namespace generic_structs
+
+struct Stack { items: Vec<u64> }
+
+fn Stack.push(mut s: Stack, move x: u64) {
+    s.items.push(move x)
+}
+
+fn Stack.size<T>(s: Stack<T>) -> u64 {
+    s.items.len()
+}
+
+test "a stack holds numbers or words" {
+    let numbers = Stack<u64> { items: [] }
+    numbers.push(7)
+    numbers.push(8)
+    assert numbers.size() == 2
+    assert numbers.items[1] == 8
+
+    let words = Stack<str> { items: [] }
+    words.push("blood")
+    assert words.size() == 1
+    assert words.items[0] == "blood"
+}

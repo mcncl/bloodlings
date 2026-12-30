@@ -101,7 +101,7 @@ If you do not have Clang, run the tests on Blood's interpreter:
 BLOODLINGS_ENGINE=vm ./bloodlings watch
 ```
 
-Exercises 38, 40, 43, 56, 64, 65, 68 and 69 still need Clang.
+Exercises 46, 48, 51, 64, 72, 73, 76 and 77 still need Clang.
 
 To start an exercise again, restore it from Git:
 
@@ -131,105 +131,113 @@ git restore exercises/07_interpolation.blood
 | 07 | `interpolation` | `"$name"` and `"${expr}"` |
 | 08 | `building_strings` | No `+` on `str`; `push` on your own copy |
 | 09 | `for_loops` | `for`, `0..n` and `1..=n` |
-| 10 | `loop_state` | `loop (..)`, `continue(..)` and `break value` |
-| 11 | `vectors` | `Vec`, `push`, `len()` and the `bounds_check` trap |
+| 10 | `while_loops` | `while`, `break` and `continue` |
+| 11 | `loop_state` | `loop (..)`, `continue(..)` and `break value` |
+| 12 | `vectors` | `Vec`, `push`, `len()` and the `bounds_check` trap |
+| 13 | `splitting_text` | `lines`, `split` and `trim` |
 
 ### Structs, enums and match
 
 | # | Exercise | You learn |
 | --- | --- | --- |
-| 12 | `structs` | Fields and default values |
-| 13 | `methods` | `fn Type.name(..)` methods and constructors |
-| 14 | `enums_and_match` | Variants with data and exhaustive `match` |
-| 15 | `options` | `.Some`, `.None`, `if x is` and `??` |
-| 16 | `let_else` | `let .Some(v) = x else { .. }` |
-| 17 | `match_guards` | `x if cond =>` arms and arm order |
-| 18 | `tuples` | `(A, B)`, `.0` and `.1` |
-| 19 | `closures` | Inline closures such as `xs.filter { x => .. }` |
+| 14 | `structs` | Fields and default values |
+| 15 | `methods` | `fn Type.name(..)` methods and constructors |
+| 16 | `enums` | Variants, `match` and `is` |
+| 17 | `enums_and_match` | Variants with data, and a `match` that covers each variant |
+| 18 | `nested_patterns` | A pattern inside a pattern, and patterns that share one arm |
+| 19 | `options` | `.Some`, `.None`, `if x is` and `??` |
+| 20 | `let_else` | `let .Some(v) = x else { .. }` |
+| 21 | `match_guards` | `x if cond =>` arms and arm order |
+| 22 | `tuples` | `(A, B)`, `.0` and `.1` |
+| 23 | `closures` | Inline closures such as `xs.filter { x => .. }` |
+| 24 | `map_and_fold` | `map` changes each item; `fold` joins them into one value |
 
 ### Maps, traits and generics
 
 | # | Exercise | You learn |
 | --- | --- | --- |
-| 20 | `maps` | `Map`, `insert` and `lookup` |
-| 21 | `traits` | Declare a `trait` and write an `impl` for a type |
-| 22 | `generics` | `fn f<T: Trait>(..)` works for each type with the trait |
+| 25 | `maps` | `Map`, `insert` and `lookup` |
+| 26 | `traits` | Declare a `trait` and write an `impl` for a type |
+| 27 | `default_methods` | A trait function with a body that each type gets |
+| 28 | `generics` | `fn f<T: Trait>(..)` works for each type with the trait |
+| 29 | `generic_structs` | `struct Stack<T>` and its methods |
 
 ### Errors
 
 | # | Exercise | You learn |
 | --- | --- | --- |
-| 23 | `fails` | `fails { E }` in a signature and `fail .Variant` |
-| 24 | `question_mark` | `?` passes a failure to the caller |
-| 25 | `fallback` | `??` gives a value when a call fails |
-| 26 | `try_catch` | `try { .. } catch { E { .. } => .. }` |
-| 27 | `results` | `try f()` keeps a failure as a `Result<T, E>` |
-| 28 | `defer` | `defer` runs cleanup on every exit |
-| 29 | `errdefer` | `errdefer` runs cleanup only on failure |
+| 30 | `fails` | `fails { E }` in a signature and `fail .Variant` |
+| 31 | `question_mark` | `?` passes a failure to the caller |
+| 32 | `fallback` | `??` gives a value when a call fails |
+| 33 | `try_catch` | `try { .. } catch { E { .. } => .. }` |
+| 34 | `results` | `try f()` keeps a failure as a `Result<T, E>` |
+| 35 | `defer` | `defer` runs cleanup on every exit |
+| 36 | `errdefer` | `errdefer` runs cleanup only on failure |
 
 ### Ownership
 
 | # | Exercise | You learn |
 | --- | --- | --- |
-| 30 | `borrows` | Parameters are read borrows |
-| 31 | `mut_arguments` | `mut x: T` and `f(mut x)` at the call |
-| 32 | `move_arguments` | `move x: T` keeps a value without a copy |
-| 33 | `use_after_move` | A moved variable is empty until you assign it again |
-| 34 | `clone` | `.clone()` makes a second owner |
-| 35 | `views` | A live view blocks changes to its source |
-| 36 | `copy_types` | `@derive(Copy)` for small values |
-| 37 | `linear_types` | A `linear` value must be used exactly once |
+| 37 | `borrows` | Parameters are read borrows |
+| 38 | `mut_arguments` | `mut x: T` and `f(mut x)` at the call |
+| 39 | `edit_in_place` | `mut` methods, and `for x in mut xs` |
+| 40 | `move_arguments` | `move x: T` keeps a value without a copy |
+| 41 | `use_after_move` | A moved variable is empty until you assign it again |
+| 42 | `clone` | `.clone()` makes a second owner |
+| 43 | `views` | A live view blocks changes to its source |
+| 44 | `copy_types` | `@derive(Copy)` for small values |
+| 45 | `linear_types` | A `linear` value must be used exactly once |
 
 ### Effects and services
 
 | # | Exercise | You learn |
 | --- | --- | --- |
-| 38 | `needs` | `needs { S }` names the services that a function uses |
-| 39 | `provide` | `provide { L } { .. }` chooses a layer, such as `std.sys.Clock.Fixed` |
-| 40 | `mem_fs` | Test file code with `std.sys.MemFs` |
-| 41 | `own_service` | Declare a `service` and write a `layer` |
-| 42 | `wrapping_layers` | A layer that calls the layer below it |
-| 43 | `capture_output` | `std.sys.Stdio.Capture` in tests |
+| 46 | `needs` | `needs { S }` names the services that a function uses |
+| 47 | `provide` | `provide { L } { .. }` chooses a layer, such as `std.sys.Clock.Fixed` |
+| 48 | `mem_fs` | Test file code with `std.sys.MemFs` |
+| 49 | `own_service` | Declare a `service` and write a `layer` |
+| 50 | `wrapping_layers` | A layer that calls the layer below it |
+| 51 | `capture_output` | `std.sys.Stdio.Capture` in tests |
 
 ### Testing
 
 | # | Exercise | You learn |
 | --- | --- | --- |
-| 44 | `debugging` | `dbg(..)` shows a value and gives it back |
-| 45 | `seeded_tests` | `(seed: u64, mut random: std.Tape)` and shrinking |
-| 46 | `property_tests` | `verify.property` from the `verify` package |
-| 47 | `contracts` | `requires` and `ensures` |
-| 48 | `refined_types` | `type Percent = u64 where self <= 100` |
-| 49 | `model_checking` | A `verify` model that checks every reachable state |
+| 52 | `debugging` | `dbg(..)` shows a value and gives it back |
+| 53 | `seeded_tests` | `(seed: u64, mut random: std.Tape)` and shrinking |
+| 54 | `property_tests` | `verify.property` from the `verify` package |
+| 55 | `contracts` | `requires` and `ensures` |
+| 56 | `refined_types` | `type Percent = u64 where self <= 100` |
+| 57 | `model_checking` | A `verify` model that checks every reachable state |
 
 ### Concurrency
 
 | # | Exercise | You learn |
 | --- | --- | --- |
-| 50 | `scoped_tasks` | `scope`, `fork` and `Task.join_ok` |
-| 51 | `all` | `all { .. }` runs tasks at the same time and waits for each result |
-| 52 | `race` | `race { .. }` keeps the first result and cancels the rest |
-| 53 | `timeouts` | `with_timeout(..)` and `std.tasks.Timeout` |
-| 54 | `channels` | `std.sync.Channel` between tasks |
-| 55 | `atomics` | `std.sync.Atomic` for a shared counter |
-| 56 | `parallel_map` | `std.tasks.par_map` with `std.tasks.PoolTasks` |
+| 58 | `scoped_tasks` | `scope`, `fork` and `Task.join_ok` |
+| 59 | `all` | `all { .. }` runs tasks at the same time and waits for each result |
+| 60 | `race` | `race { .. }` keeps the first result and cancels the rest |
+| 61 | `timeouts` | `with_timeout(..)` and `std.tasks.Timeout` |
+| 62 | `channels` | `std.sync.Channel` between tasks |
+| 63 | `atomics` | `std.sync.Atomic` for a shared counter |
+| 64 | `parallel_map` | `std.tasks.par_map` with `std.tasks.PoolTasks` |
 
 ### @derive
 
 | # | Exercise | You learn |
 | --- | --- | --- |
-| 57 | `derive_eq_show` | `@derive(Eq, Show)` for `==` and `"${x}"` |
-| 58 | `derive_json` | `@derive(std.Json)` and `@std.Json(rename: ..)` |
-| 59 | `derive_cli` | `@derive(cli.Command)` for a command-line parser |
+| 65 | `derive_eq_show` | `@derive(Eq, Show)` for `==` and `"${x}"` |
+| 66 | `derive_json` | `@derive(std.Json)` and `@std.Json(rename: ..)` |
+| 67 | `derive_cli` | `@derive(cli.Command)` for a command-line parser |
 
 ### Bytes
 
 | # | Exercise | You learn |
 | --- | --- | --- |
-| 60 | `bytes_buffer` | `std.bytes.Bytes`: decimal text and raw bytes |
-| 61 | `byte_slices` | `[u8]` views, `d[a..b]` and `find_byte` |
-| 62 | `utf8` | `from_utf8_slice` and `from_utf8_lossy` |
-| 63 | `reader` | `std.bytes.Reader`, big-endian and little-endian |
+| 68 | `bytes_buffer` | `std.bytes.Bytes`: decimal text and raw bytes |
+| 69 | `byte_slices` | `[u8]` views, `d[a..b]` and `find_byte` |
+| 70 | `utf8` | `from_utf8_slice` and `from_utf8_lossy` |
+| 71 | `reader` | `std.bytes.Reader`, big-endian and little-endian |
 
 ### Projects
 
@@ -237,12 +245,12 @@ Each project is a whole program in one file. The comments at the top of the file
 
 | # | Exercise | You build |
 | --- | --- | --- |
-| 64 | `search` | A command-line tool that finds text in files and folders |
-| 65 | `todo` | A to-do list that saves to a JSON file |
-| 66 | `life` | The Game of Life, animated in your terminal |
-| 67 | `calculator` | A calculator that reads sums, with brackets |
-| 68 | `web_server` | A web server that answers your browser |
-| 69 | `blood_trail` | A game in your terminal, where you leave a trail of blood |
+| 72 | `search` | A command-line tool that finds text in files and folders |
+| 73 | `todo` | A to-do list that saves to a JSON file |
+| 74 | `life` | The Game of Life, animated in your terminal |
+| 75 | `calculator` | A calculator that reads sums, with brackets |
+| 76 | `web_server` | A web server that answers your browser |
+| 77 | `blood_trail` | A game in your terminal, where you leave a trail of blood |
 
 ## Build next
 

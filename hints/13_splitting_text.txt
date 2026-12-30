@@ -1,0 +1,2 @@
+Use a second loop inside the first one: `for part in line.split(",") { .. }`.
+In that loop, push `part.trim()` instead of `line.trim()`.

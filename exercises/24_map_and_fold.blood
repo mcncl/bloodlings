@@ -1,0 +1,30 @@
+// Exercise 24: map and fold
+//
+// `xs.filter` keeps some of the items. Two more methods take a closure:
+//
+//   - `xs.map { x => x * 2 }` changes each item, and gives a new vector. The items can have a new type.
+//   - `xs.fold(start) { acc, x => acc + x }` joins all the items into one value.
+//
+// `acc` is the result so far. It begins as `start`.
+// The closure gives the next `acc`, and the last one is the result of `fold`.
+//
+// This file does not compile. Make `lengths` give the length of each word.
+// Then the test fails. Fix the closure in `sum`.
+
+namespace map_and_fold
+
+fn lengths(words: Vec<str>) -> Vec<u64> {
+    words.filter { w => w.len() > 0 }
+}
+
+fn sum(xs: Vec<u64>) -> u64 {
+    xs.fold(0) { _, x => x }
+}
+
+test "count the letters in a list of words" {
+    let words: Vec<str> = ["blood", "is", "thicker"]
+    let sizes = lengths(words)
+    assert sizes == [5, 2, 7]
+    assert sum(sizes) == 14
+    assert sum([]) == 0
+}
