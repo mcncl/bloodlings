@@ -375,10 +375,10 @@ fn build(root: str) -> Option<u64> needs { std.sys.Fs, std.sys.Process, std.sys.
     .Some(names.len())
 }
 
-// Compile site/web.blood, site/drip.blood and site/poke.blood to bloodlings.wasm. On failure, return what `blood build` printed.
+// Compile site/web.blood, site/drip.blood and site/poke.blood to bloodlings.wasm, as small as possible. On failure, return what `blood build` printed.
 fn build_wasm(root: str) -> Option<str> needs { std.sys.Process, std.sys.Env } fails { std.sys.IoError } {
     let cmd = std.sys.command("blood")
-    for a in ["build", "site.web_root", "--cdylib", "--target", "wasm32-unknown-unknown", "-o", "dist/bloodlings.wasm"] {
+    for a in ["build", "site.web_root", "--cdylib", "--target", "wasm32-unknown-unknown", "--opt", "z", "--lto", "full", "-o", "dist/bloodlings.wasm"] {
         std.sys.arg(mut cmd, a)
     }
     cmd.cwd = "$root/site"
