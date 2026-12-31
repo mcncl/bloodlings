@@ -3,7 +3,7 @@
 Package {
     name: "bloodlings"
     src: ".bloodlings/current"
-    toolchain: "0.0.26"
+    toolchain: "0.0.28"
     // Exercise 77 uses the `tui` package, and names `terminal` and `ui.tokens` directly.
     // Exercises 54 and 57 use the `verify` package. Exercise 57 implements `verify.Model` outside a test, so `verify` is in `deps`, not in `test_deps`.
     ffi: Ffi {}
