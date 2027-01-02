@@ -11,15 +11,17 @@ It follows the model of [Ziglings](https://codeberg.org/ziglings/exercises) and 
 You can edit the exercises online at [bloodlings.dev](https://bloodlings.dev). To run your code, follow the steps below.
 
 > [!WARNING]
-> Blood is pre-alpha, so its syntax can change. This course uses Blood 0.0.26.
+> Blood is pre-alpha, so its syntax can change. This course uses Blood 0.0.30.
 
 ## Before you start
 
-You need:
+You need Git and a version of Clang that supports your platform:
 
-- macOS 15 or later on Apple Silicon, or Linux on x86-64 or arm64.
-- Clang 16 or later. On macOS, the Xcode Command Line Tools supply it.
-- Git.
+| Platform | Minimum Clang version |
+| --- | --- |
+| macOS 15 or later on Apple Silicon | Apple Clang 17 (Xcode Command Line Tools) or upstream Clang 18 |
+| Linux on arm64 | Clang 18 |
+| Linux on x86-64 | Clang 16 |
 
 Windows support in Blood is experimental. See the [Blood README](https://github.com/anomalyco/blood#get-started) for the full list of platforms.
 
